@@ -1,0 +1,151 @@
+[
+  {
+    "id": "06-01",
+    "chapter": "06",
+    "slug": "geometric-features-position-and-orientation",
+    "title_zh": "几何特征：质心、形心与最小二阶矩轴",
+    "title_en": "Geometric Features: Centroid, Center of Mass, and Axis of Least Second Moment",
+    "tags": ["features", "geometry", "centroid", "orientation"],
+    "formula": "x̄ = (1/N)Σx_i,  ȳ = (1/N)Σy_i;  θ minimizes E(θ)=Σ[−(x_i−x̄)sinθ+(y_i−ȳ)cosθ]²",
+    "zh": [
+      "质心/形心：对二值前景的 N 个像素等权平均，x̄=(1/N)Σx_i，ȳ=(1/N)Σy_i。二值图中“质心”（面积重心）与“形心”（几何中心）重合；彩色/灰度加权时二者可不同。",
+      "最小二阶矩轴：过质心作方向 θ 的直线，把所有前景点到该直线的垂直距离平方和（转动惯量）E(θ) 作为目标；使 E(θ) 最小的方向 θ 称为最小二阶矩轴，它沿目标延伸的主方向。",
+      "等价说法：该方向对应二阶中心矩矩阵的特征向量中，特征值较大的那个方向（像素沿此方向分散最大、到该轴的垂直散布最小）。细长目标的长轴、等效椭圆的长轴都由此确定。",
+      "用途：位置用质心表示、方向用最小二阶矩轴表示；可构造旋转不变特征。圆形目标的方向不唯一，长度和方向均需谨慎解释。"
+    ],
+    "en": [
+      "Centroid / center of mass: average the N foreground pixels with equal weight: x̄=(1/N)Σx_i, ȳ=(1/N)Σy_i. In a binary image the centroid (area-weighted center) and centroid “形心” (geometric center) coincide; for gray-weighted or color regions they may differ.",
+      "Axis of least second moment: draw a line through the centroid with angle θ and sum squared perpendicular distances of all foreground pixels to it. The θ minimizing this moment E(θ) is the axis of least second moment and follows the main elongation direction.",
+      "Equivalently it is the eigenvector of the second central-moment matrix with the larger eigenvalue: variance is greatest along this direction and perpendicular scatter is smallest. It defines the long axis of thin objects and of the equivalent ellipse.",
+      "Uses: centroid gives position; minimum second-moment axis gives orientation; both support rotation-invariant description. For a circular object the direction is not unique."
+    ]
+  },
+  {
+    "id": "06-02",
+    "chapter": "06",
+    "slug": "perimeter-area-shape-descriptors",
+    "title_zh": "周长、面积与常用形状描述子",
+    "title_en": "Perimeter, Area, and Common Shape Descriptors",
+    "tags": ["features", "geometry", "shape"],
+    "formula": "circularity = 4πA/P²;  rectangularity = A/A_MBR;  eccentricity = √(1−b²/a²)",
+    "zh": [
+      "面积 A：前景像素个数（或按标定换算物理面积）；周长 P：边界长度，可用边界像素计数（4 邻接 P=Ne；8 邻接 P=Ne+√2·No）或链码计算，不同口径数值略有差异。",
+      "矩形度（矩形拟合因子）：A 与其最小外接矩形面积之比，或连通域面积/外接框面积（也称填充度 extent）；细长矩形的矩形度也可接近 1，不能单凭它判细长。",
+      "长宽比：外接矩形长边与短边之比（或宽高比 w/h），描述细长程度，对旋转敏感，需用旋转外接矩形/主轴方向。",
+      "圆形度：4πA/P²，圆为 1，形状越复杂、边界越曲折越小；正方形约 π/4≈0.785。偏心率：等效椭圆 e=√(1−b²/a²)，圆为 0，越细长越接近 1；也常用长短轴之比、主轴平方根比。",
+      "实心度 solidity = 面积/凸包面积，反映边界凹陷/凸起；还有细长比=长轴/短轴、方向、欧拉数等。选择特征要与任务相关：细长绝缘子适合长宽比/细长比/偏心率。"
+    ],
+    "en": [
+      "Area A is the number of foreground pixels (convert with calibration if physical units are needed). Perimeter P is boundary length: pixel counting gives P=Ne for 4-connected boundary and P=Ne+√2·No for 8-connected/chain-code length; definitions differ slightly.",
+      "Rectangularity (rectangle fit) is area divided by the minimum bounding rectangle area; a related extent/fill ratio divides area by the axis-aligned bounding-box area. A thin solid rectangle can still have rectangularity near 1, so it alone cannot tell whether an object is elongated.",
+      "Aspect ratio is long side divided by short side (or width/height) of the bounding rectangle. It measures elongation but is rotation-sensitive unless a minimum-area/rotated bounding box or principal-axis ratio is used.",
+      "Circularity = 4πA/P²: 1 for a circle and smaller for complex or rough boundaries; a square gives π/4≈0.785. Eccentricity of the equivalent ellipse e=√(1−b²/a²): 0 for a circle and approaching 1 for elongated shapes. Axis ratio b/a is also used.",
+      "Solidity = area / convex-hull area measures concavity. Other descriptors include elongation = major/minor axis, orientation, Euler number. Choose task-relevant features: elongated insulators favor aspect/elongation/eccentricity."
+    ]
+  },
+  {
+    "id": "06-03",
+    "chapter": "06",
+    "slug": "chain-code-boundary-description",
+    "title_zh": "链码与边界形状参数",
+    "title_en": "Chain Code and Boundary Shape Parameters",
+    "tags": ["features", "chain-code", "boundary", "formula"],
+    "formula": "8-direction chain code: P ≈ Ne + √2·No;  circularity = 4πA/P²",
+    "zh": [
+      "链码：从选定起点沿边界顺时针（或逆时针）移动，每走一步记录方向编号。4 方向链码用 0,1,2,3 四个方向；8 方向链码用 0~7 八个方向（水平/垂直步长 1，对角步长 √2）。",
+      "边界链码表示：起点坐标 + 方向串。为了旋转/尺度/起点无关，可做微分链码（相邻方向差）、归一化（循环移位使字典序最小）、重采样；起点不同码串不同但闭合形状相同。",
+      "由 8 方向链码算周长：p = Ne + √2·No，其中 Ne 是偶数步（水平/垂直）的步数，No 是奇数步（对角）的步数。注意链码周长对斜线近似偏长，导致圆形度可能高估。",
+      "由链码还可算面积（鞋带公式/多边形面积）、方向、凸包、矩形度和圆形度等。链码是边界描述符，适合压缩存储和形状匹配；对噪声/边界微小抖动敏感，通常先平滑边界。"
+    ],
+    "en": [
+      "Chain code: starting from a chosen boundary point and walking clockwise or counterclockwise, record the direction number of each unit step. A 4-direction code uses 0–3; an 8-direction code uses 0–7 with unit horizontal/vertical steps and diagonal steps of √2.",
+      "Boundary representation = starting point plus direction string. For rotation/scale/start-point invariance one can use differential chain code (direction differences), normalization (cyclic shift to lexicographically smallest), or resampling. Different starts give different strings for the same closed shape.",
+      "Perimeter from an 8-direction chain code: p = Ne + √2·No, where Ne counts even-direction (horizontal/vertical) steps and No counts odd diagonal steps. Diagonal length is approximated by √2, which tends to overestimate slanted boundaries and can inflate circularity.",
+      "Chain codes also allow area via the shoelace formula, direction, convex hull, rectangularity, circularity. They are compact boundary descriptors useful for shape matching, but sensitive to noise; smooth the boundary before coding if needed."
+    ]
+  },
+  {
+    "id": "06-04",
+    "chapter": "06",
+    "slug": "color-models-and-color-features",
+    "title_zh": "颜色模型与颜色特征",
+    "title_en": "Color Models and Color Features",
+    "tags": ["features", "color", "rgb", "hsi"],
+    "formula": "CMY: C=1−R, M=1−G, Y=1−B (on [0,1]);  I=(R+G+B)/3;  S=1−3·min(R,G,B)/(R+G+B)",
+    "zh": [
+      "RGB 加色模型：红、绿、蓝三基色相加，适用于显示器/相机；CMY 减色模型：青、品红、黄由白光减去相应基色，打印用，常加 K 黑；在[0,1] 上 C=1−R，M=1−G，Y=1−B。",
+      "HSI：色相 H（颜色种类/角度）、饱和度 S（纯度）、亮度 I（明暗）。它把亮度与色度分离，便于单独调整亮度/颜色；RGB→HSI：I=(R+G+B)/3，S=1−3 min(R,G,B)/(R+G+B)，H 由 RGB 关系求得。",
+      "颜色直方图：统计各颜色区间像素数，计算快、对轻微几何变化不敏感，但丢失空间位置；常分箱统计 HSV/HSI 或量化 RGB；高维易稀疏。",
+      "颜色矩：每通道的一阶矩（均值）、二阶中心矩（标准差）、三阶中心矩（偏度），通常共 9 个特征，紧凑但表达能力有限；颜色聚合向量 CCV：把每种颜色像素按连通区域大小分成聚合/非聚合像素对，能区分大块同色和零散斑点；颜色相关图统计不同距离的颜色对。"
+    ],
+    "en": [
+      "RGB is additive: red, green, and blue lights add, used by displays and cameras. CMY is subtractive: cyan, magenta, yellow subtract colors from white, used in printing, often with a black K channel. On [0,1], C=1−R, M=1−G, Y=1−B.",
+      "HSI separates hue H (color type/angle), saturation S (purity), and intensity I (brightness). This allows changing lightness or chroma purposefully. For RGB in [0,1]: I=(R+G+B)/3, S=1−3·min(R,G,B)/(R+G+B); H follows from the RGB geometry.",
+      "Color histogram counts pixels in color bins. It is fast and fairly insensitive to small geometric changes, but discards spatial location; HSV/HSI histograms or quantized RGB are common, yet high-dimensional histograms become sparse.",
+      "Color moments: mean, standard deviation, and third central moment (skewness) per channel—about 9 features, compact but limited. Color coherence vector (CCV) splits each color's pixels into coherent regions (large connected patches) and incoherent pixels, distinguishing big uniform areas from scattered noise. Color correlograms count color pairs at given distances."
+    ]
+  },
+  {
+    "id": "06-05",
+    "chapter": "06",
+    "slug": "texture-and-gray-level-co-occurrence-matrix",
+    "title_zh": "纹理特征与灰度共生矩阵",
+    "title_en": "Texture Features and Gray-Level Co-occurrence Matrix",
+    "tags": ["features", "texture", "glcm", "formula"],
+    "formula": "Contrast=Σ(i−j)²p_ij; Energy=Σp_ij²; Entropy=−Σp_ij·log p_ij; Homogeneity=Σ p_ij/(1+|i−j|)",
+    "zh": [
+      "纹理：像素灰度在空间上的排列规律，反映表面粗糙度、方向性、周期性等。常用统计、结构、频谱方法描述。",
+      "灰度共生矩阵 GLCM：给定方向 θ 和距离 d，统计图像中灰度 i 的像素与沿该方向相距 d 的灰度 j 像素成对出现的次数（或联合概率 P(i,j|d,θ)）。它是关于图像二阶统计量的矩阵，再从中提取标量纹理特征。",
+      "常用特征：反差/对比度 f=Σ(i−j)²P(i,j)（邻域灰度差异大→大）；能量/角二阶矩 ΣP²（概率集中→大）；熵 −ΣP log P（分布越无规→大）；均匀度/反差分矩 Σ P/(1+|i−j|)（灰度接近→大）；相关性衡量灰度线性相关；还有前三项及逆差矩等。",
+      "注意：P 要做归一化使和为 1；GLCM 随方向、距离、灰度级量化数而变，一般对多个方向和距离计算求平均得到旋转不变特征。灰度—梯度共生矩阵则在同一点联合统计灰度与梯度幅值，可区分灰度相似而纹理不同的区域。"
+    ],
+    "en": [
+      "Texture is the spatial arrangement of gray levels, reflecting roughness, directionality, and periodicity. It is described by statistical, structural, or spectral methods.",
+      "Gray-level co-occurrence matrix (GLCM): for a direction θ and offset distance d, count how often a pixel of gray i and a pixel of gray j at displacement d in that direction occur as a pair; normalize to P(i,j|d,θ). It captures second-order statistics, from which scalar texture features are extracted.",
+      "Common features: contrast Σ(i−j)²P(i,j) (large gray differences → large); energy/angular second moment ΣP² (concentrated probabilities → large); entropy −ΣP log P (random distribution → large); homogeneity ΣP/(1+|i−j|) (similar neighbors → large); correlation measures linear gray dependence. Other statistics also exist.",
+      "Normalize P to sum 1. The GLCM depends on direction, distance, and gray-level quantization; average over several directions/distances for rotation-robust features. The gray–gradient co-occurrence matrix jointly counts gray level and gradient magnitude at the same location, separating regions with similar mean gray but different texture."
+    ]
+  },
+  {
+    "id": "06-06",
+    "chapter": "06",
+    "slug": "pca-principal-component-analysis",
+    "title_zh": "主成分分析 PCA 与 KL 变换",
+    "title_en": "Principal Component Analysis (PCA) and the K-L Transform",
+    "tags": ["features", "pca", "calculation", "formula"],
+    "formula": "1) center X_c=X−mean; 2) C=(1/(N−1))X_cᵀX_c; 3) Cw=λw; 4) sort λ↓; 5) contribution=λ_i/Σλ; project Z=X_cW_k",
+    "zh": [
+      "PCA（主成分分析，又称 K-L 变换/霍特林变换）：通过正交线性变换把原来相关的 d 维特征变成互不相关的主成分，按方差从大到小排序。用少数主成分保留大部分方差，从而降维、去相关、抑制冗余和噪声。",
+      "计算步骤（样本按行，N 个样本、d 个特征）：① 对每一列去均值（中心化）得到 Xc；② 求协方差矩阵 C=(1/(N−1))XcᵀXc（也可用 1/N，按题目口径）；③ 求 C 的特征值 λ 和单位正交特征向量 w，按 λ 降序排列；④ 计算贡献率 λ_i/Σλ_j 和累计贡献率，取首次达到阈值（如 85%/90%/95%）的最小 k；⑤ 取前 k 个特征向量组成矩阵 W（d×k），投影 Z=Xc·W，得到 N×k 主成分得分。",
+      "几何解释：第一主成分是数据方差最大的方向，第二主成分与第一正交且方差次大，依此类推；PCA 在最小均方重建误差意义下是最优的线性降维。特征值之和=协方差矩阵的迹（总方差），可用于验算。",
+      "注意：PCA 是无监督的，不使用类别标签；方差最大的方向不一定最有利于分类（若判别信息在低方差方向，降维会损失它）。PCA 对量纲敏感，通常先标准化。若用于模式识别需要判别力，可考虑有监督的分离判据/LDA。"
+    ],
+    "en": [
+      "PCA (principal component analysis), also called the Karhunen–Loève (K-L) or Hotelling transform, applies an orthogonal linear transform that turns correlated features into uncorrelated principal components ordered by variance. Keeping a few components preserves most variance, reduces dimensionality, decorrelates features, and suppresses redundancy/noise.",
+      "Steps with samples as rows (N samples × d features): (1) subtract the mean of each column to obtain Xc; (2) covariance C=(1/(N−1))XcᵀXc (1/N is used in some conventions); (3) find eigenvalues λ and unit orthonormal eigenvectors w, sort λ descending; (4) compute contribution λ_i/Σλ_j and cumulative contribution, choose the smallest k reaching a threshold (e.g., 85%, 90%, 95%); (5) form W (d×k) from the first k eigenvectors and project Z=Xc·W to get N×k scores.",
+      "Geometry: the first PC is the direction of maximum data variance, the second is orthogonal to it with the next-largest variance, and so on. PCA is the optimal linear dimensionality reduction in the least-squares reconstruction sense. The sum of eigenvalues equals the trace of C (total variance), a useful check.",
+      "Caveats: PCA is unsupervised and ignores class labels; maximum-variance directions are not necessarily best for classification—discriminative information in low-variance directions may be lost. It is sensitive to units, so standardize; for classification, supervised separability criteria or LDA may help."
+    ]
+  },
+  {
+    "id": "06-07",
+    "chapter": "06",
+    "slug": "feature-selection-separability-criteria",
+    "title_zh": "基于分离判据的特征选择：PCA 与有监督判据的区别",
+    "title_en": "Feature Selection by Separability Criteria: PCA vs Supervised Criteria",
+    "tags": ["features", "selection", "separability", "pca"],
+    "formula": "J = tr(S_b) / tr(S_w); larger J = better separability; S_b = between-class scatter, S_w = within-class scatter",
+    "zh": [
+      "特征选择/提取目标：从原始特征中找出最有利于分类的一组特征或变换。好的特征应使同类样本尽量聚集（类内离散度 S_w 小）、不同类中心尽量分开（类间离散度 S_b 大）。",
+      "分离判据：类内散布矩阵 S_w 衡量样本围绕各自类均值的波动，类间散布矩阵 S_b 衡量各类均值围绕总均值的分散。常用 `J = tr(S_b)/tr(S_w)`（或 det 比）。J 越大，说明相对于类内波动，各类中心分得越开，特征的分离能力越强。",
+      "PCA 与分离判据的区别：PCA 不使用类别标签、按总体方差最大化来降维，适合压缩、去相关、去噪；分离判据使用类别标签，直接评价/选择对分类最有利的特征（有监督），适合模式识别。",
+      "二者可结合：先用 PCA 降维，再用分离判据选择子集；风险是 PCA 可能丢掉低方差但判别性强的方向。若发现 PCA 降维后分类变差，可改用 LDA（有监督投影）或基于判据的选择。"
+    ],
+    "en": [
+      "Goal of feature selection/extraction: find feature subsets or transforms most useful for classification. Good features make samples of the same class cluster (small within-class scatter S_w) and different class means far apart (large between-class scatter S_b).",
+      "Separability criterion: S_w measures spread of samples around their own class means; S_b measures spread of class means around the overall mean. A common score is J=tr(S_b)/tr(S_w) (or a determinant ratio). Larger J means class centers are better separated relative to within-class spread, so the feature set is more discriminative.",
+      "PCA vs separability: PCA ignores labels and maximizes total variance for compression, decorrelation, denoising. A separability criterion uses labels to evaluate/select features for classification (supervised), suited to pattern recognition.",
+      "They can be combined: PCA first, then separability-based selection. Risk: PCA may discard low-variance but highly discriminative directions. If classification degrades after PCA, use supervised LDA or criterion-based selection instead."
+    ]
+  }
+]

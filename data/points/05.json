@@ -1,0 +1,127 @@
+[
+  {
+    "id": "05-01",
+    "chapter": "05",
+    "slug": "thresholding-bimodal-iterative-otsu",
+    "title_zh": "阈值分割：双峰法、迭代法与 Otsu",
+    "title_en": "Thresholding: Bimodal, Iterative, and Otsu Methods",
+    "tags": ["segmentation", "threshold", "otsu", "formula"],
+    "formula": "Otsu: choose T maximizing σ_B² = w₀·w₁·(μ₀−μ₁)²",
+    "zh": [
+      "阈值分割：按 `f(x,y) > T`（或 `< T`）把像素分前景/背景。全局阈值全图用一个 T；局部/自适应阈值随位置变化，适合光照不均。",
+      "双峰法：目标与背景灰度形成两个明显直方图峰，取两峰之间谷底作为阈值（近似时可取两峰均值）；两峰重叠或谷不明显时失效。",
+      "迭代选择阈值法：取最小、最大灰度的中点（或给定初值）为 T0；按 T 分两类求均值 μ1、μ2；令 T_new=(μ1+μ2)/2；重复直到 T 不再变化（或变化小于容差）。简单，但可能收敛到局部或受初值影响。",
+      "Otsu 最大类间方差法：对每个可能 T（0~L−1）把像素分为两类，计算两类占比 w0,w1 与均值 μ0,μ1；选使类间方差 σ_B²=w0·w1·(μ0−μ1)² 最大的 T。等价于最小化加权类内方差。自动、无需参数，但光照不均、类间大小悬殊或灰度重叠时会误分。"
+    ],
+    "en": [
+      "Thresholding assigns pixels to foreground/background by f(x,y) > T (or < T). A global threshold uses one T for the whole image; local/adaptive thresholds vary with position and are more robust to uneven illumination.",
+      "Bimodal method: when foreground and background form two clear histogram peaks, choose the valley between them (a simple approximation is the mean of peak positions). It fails when peaks overlap or no valley exists.",
+      "Iterative threshold selection: start from the midpoint of minimum and maximum gray (or a given initial T0); split pixels into two classes, compute their means μ1 and μ2, update T=(μ1+μ2)/2, and repeat until T stops changing (or change is below tolerance). Simple, but may depend on initialization.",
+      "Otsu chooses T maximizing between-class variance. For each T, split pixels into two classes with proportions w0,w1 and means μ0,μ1; select the T with maximum σ_B²=w0·w1·(μ0−μ1)², which is equivalent to minimizing weighted within-class variance. It is automatic but can fail under uneven illumination, very unequal class sizes, or overlapping gray distributions."
+    ]
+  },
+  {
+    "id": "05-02",
+    "chapter": "05",
+    "slug": "edge-detection-basics",
+    "title_zh": "边缘检测的基本概念与四步",
+    "title_en": "Edge Detection: Basic Concepts and Four Steps",
+    "tags": ["segmentation", "edges", "derivative"],
+    "zh": [
+      "边缘是图像上灰度发生显著突变的位置（灰度剖面的一阶导数极值或二阶导数过零处）。边缘的幅值表示反差强弱，梯度方向给出边缘法线方向，边缘本身垂直于梯度。",
+      "边缘检测四步：①滤波（抑制噪声）；②增强（突出灰度显著变化）；③检测（用梯度幅值阈值或零交叉判定边缘点）；④定位（确定边缘精确位置/方向，必要时细化和连接）。",
+      "一阶微分（梯度）有方向，能同时给幅值和方向，但边缘较宽时定位不够精确；二阶微分（拉普拉斯）各向同性、对细线和孤立点敏感、定位更准，但对噪声更敏感，常需先平滑。",
+      "梯度向量：Gx=∂f/∂x，Gy=∂f/∂y；幅值常用 G=√(Gx²+Gy²) 或 |Gx|+|Gy| 近似；方向 θ=atan2(Gy,Gx)。只有幅值超过阈值的点才判为边缘。"
+    ],
+    "en": [
+      "An edge is a location with significant intensity change—a local extremum of the first derivative or a zero crossing of the second derivative along the intensity profile. Its strength is the contrast; the gradient direction is normal to the edge and gives edge orientation when rotated by 90°.",
+      "Four steps: (1) filtering to suppress noise; (2) enhancement to emphasize significant gray changes; (3) detection by thresholding gradient magnitude or finding zero crossings; (4) localization of exact position/orientation, with thinning and linking if needed.",
+      "First derivatives (gradients) are directional and give both magnitude and direction, but may localize wide edges poorly. Second-derivative Laplacian is isotropic, sensitive to fine lines and isolated points, and localizes more precisely, but is more noise-sensitive and often needs prior smoothing.",
+      "Gradient: Gx=∂f/∂x, Gy=∂f/∂y; magnitude G=√(Gx²+Gy²) or cheaper |Gx|+|Gy|; direction θ=atan2(Gy,Gx). Mark only pixels whose magnitude exceeds a threshold."
+    ]
+  },
+  {
+    "id": "05-03",
+    "chapter": "05",
+    "slug": "roberts-prewitt-sobel-laplacian",
+    "title_zh": "四种边缘算子：Roberts、Prewitt、Sobel、Laplacian",
+    "title_en": "Four Edge Operators: Roberts, Prewitt, Sobel, and Laplacian",
+    "tags": ["edge", "operator", "calculation", "formula"],
+    "formula": "Sobel Gx=[−1 0 1;−2 0 2;−1 0 1], Gy=[−1 −2 −1;0 0 0;1 2 1]; Laplacian H=[0 1 0;1 −4 1;0 1 0]",
+    "zh": [
+      "Roberts 算子：用 2×2 对角差分近似梯度。模板 G1=[[1,0],[0,−1]]，G2=[[0,1],[−1,0]]；响应 = |G1|+|G2| 或平方和开方。优点是模板小、计算快、定位较准；缺点是没有邻域平滑、对噪声敏感。",
+      "Prewitt 算子：3×3 等权平滑差分。Gx=[[−1,0,1],[−1,0,1],[−1,0,1]]，Gy=[[−1,−1,−1],[0,0,0],[1,1,1]]。对水平/垂直方向敏感，有平均作用、比 Roberts 抗噪；对对角边缘响应较弱。",
+      "Sobel 算子：把 Prewitt 的中间行/列权重改为 2：Gx=[[−1,0,1],[−2,0,2],[−1,0,1]]，Gy=[[−1,−2,−1],[0,0,0],[1,2,1]]。中心权重更大，平滑与差分兼顾，抗噪性和方向性比 Prewitt 好，是常用的梯度算子。",
+      "Laplacian 算子：二阶微分，四邻域模板 [[0,1,0],[1,−4,1],[0,1,0]]（或正中心+4版本）。无方向性、各向同性，对细线和孤立点敏感，定位准；但无方向信息、对噪声很敏感，通常先高斯平滑（LoG）并检测零交叉。",
+      "手算：模板通常不翻转（直接加权求和），输出像素取模板中心；只计算模板完整落在图内的内部像素；幅值取绝对值或平方和开方，符号只代表方向。"
+    ],
+    "en": [
+      "Roberts operator uses 2×2 diagonal differences: G1=[[1,0],[0,−1]], G2=[[0,1],[−1,0]]; response is |G1|+|G2| or Euclidean norm. It is small, fast, and localizes well, but has no neighborhood smoothing and is noise-sensitive.",
+      "Prewitt operator uses 3×3 equal-weight smoothing-differencing: Gx=[[−1,0,1],[−1,0,1],[−1,0,1]], Gy=[[−1,−1,−1],[0,0,0],[1,1,1]]. It responds to horizontal/vertical edges, averages noise somewhat (better than Roberts), but responds less to diagonal edges.",
+      "Sobel operator changes Prewitt's middle row/column weights to 2: Gx=[[−1,0,1],[−2,0,2],[−1,0,1]], Gy=[[−1,−2,−1],[0,0,0],[1,2,1]]. The stronger center weight balances smoothing and differencing, giving better noise robustness and directionality than Prewitt.",
+      "Laplacian is second-order: four-neighbor template [[0,1,0],[1,−4,1],[0,1,0]] (or its positive-center version). It is isotropic, sensitive to fine lines and isolated points, localizes well, but gives no direction and is very noise-sensitive. Usually smooth with a Gaussian first (LoG) and detect zero crossings.",
+      "Hand calculation: apply the mask by weighted summation at each interior pixel where it fits; magnitude uses absolute value or square root of sum of squares; sign only indicates direction."
+    ]
+  },
+  {
+    "id": "05-04",
+    "chapter": "05",
+    "slug": "log-and-canny",
+    "title_zh": "LoG 与 Canny 边缘检测",
+    "title_en": "LoG and Canny Edge Detection",
+    "tags": ["edge", "log", "canny"],
+    "zh": [
+      "LoG（Laplacian of Gaussian）：先用高斯平滑 σ 抑制噪声，再取拉普拉斯二阶导数，最后检测零交叉点。噪声越强 σ 应越大；平滑越好但定位精度下降。它适合检测细线和斑点中心。",
+      "Canny 的四个步骤：① 高斯平滑；② 用一阶导数（Sobel）求梯度幅值和方向；③ 非极大值抑制（NMS）：沿梯度方向只保留局部最大，细化边缘；④ 双阈值 + 滞后连接：高阈值保强边，低阈值把与强边相连的弱边接入，减小断边和伪边。",
+      "Canny 的三条准则：低错误率（少漏检、少误检）、高定位精度、每个边缘点只响应一次（单响应）。",
+      "比较：Roberts/Prewitt/Sobel 是一阶梯度；Laplacian 是二阶无方向；LoG 是二阶先平滑；Canny 是基于梯度的多阶段最优综合。考题通常只要求会手算前四种模板，Canny/LoG 按简答准备。"
+    ],
+    "en": [
+      "LoG (Laplacian of Gaussian): smooth with a Gaussian of σ to suppress noise, apply the second-order Laplacian, then locate zero crossings. Larger σ for noisier images; more smoothing improves robustness but reduces localization accuracy. Useful for fine lines and blobs.",
+      "Canny's four steps: (1) Gaussian smoothing; (2) compute gradient magnitude and direction (e.g., Sobel); (3) non-maximum suppression keeps only local maxima along gradient direction to thin edges; (4) double thresholding with hysteresis: strong edges from the high threshold, weak edges kept only if connected to strong ones.",
+      "Canny's three criteria: low error rate (few missed and false edges), accurate localization, and one single response per edge.",
+      "Comparison: Roberts/Prewitt/Sobel are first-order gradient operators; Laplacian is isotropic second-order; LoG smooths before second differentiation; Canny is a multi-stage gradient method. Only the first four templates are hand-calculated here; treat LoG/Canny as short-answer knowledge."
+    ]
+  },
+  {
+    "id": "05-05",
+    "chapter": "05",
+    "slug": "hough-transform",
+    "title_zh": "Hough 变换检测直线",
+    "title_en": "Hough Transform for Line Detection",
+    "tags": ["segmentation", "hough", "line-detection"],
+    "formula": "ρ = x·cosθ + y·sinθ",
+    "zh": [
+      "核心思想：点与线对偶。用参数方程 ρ=x cosθ+y sinθ 表示直线；图像空间的一点在参数空间中对应一条正弦曲线，同一条直线上的多个点在参数空间相交于同一 (ρ,θ)。",
+      "方法：先提取边缘点；对每个边缘点遍历 θ 求相应 ρ，在参数累加器 A[ρ,θ] 中投票加 1；累加器峰值对应的 (ρ,θ) 就是候选直线。",
+      "优点：对噪声和断点有很强容错性，边缘不连续仍可通过共线点累积成峰；可扩展到圆、椭圆（参数空间维数增加，计算量大）。",
+      "注意：ρ/θ 网格太粗定位差、同一直线票分散；太细计算量和内存大。只给一两个点无法确定唯一峰；多条直线共线/平行会产生多个峰，需要阈值和 NMS 等后处理。"
+    ],
+    "en": [
+      "Core idea: point–line duality. A line is ρ=x cosθ+y sinθ. A point in image space maps to a sinusoid in (ρ,θ) parameter space; several collinear image points map to sinusoids intersecting at one common (ρ,θ).",
+      "Algorithm: extract edge points; for each edge point and each θ, compute ρ and add one vote to accumulator A[ρ,θ]. Peaks in the accumulator give candidate line parameters.",
+      "Advantages: strong tolerance to noise and gaps—collinear points still accumulate at a common peak even if the line is broken. It extends to circles/ellipses, at the cost of more parameter dimensions.",
+      "Practical issues: too coarse a ρ/θ grid reduces localization/merges nearby lines; too fine a grid increases computation and memory. Multiple lines appear as multiple peaks; thresholding and non-maximum suppression are needed. (The original formula uses θ as normal direction and ρ as signed distance from the origin.)"
+    ]
+  },
+  {
+    "id": "05-06",
+    "chapter": "05",
+    "slug": "region-based-segmentation-and-watershed",
+    "title_zh": "区域分割与分水岭算法",
+    "title_en": "Region-Based Segmentation and Watershed",
+    "tags": ["segmentation", "region-growing", "watershed"],
+    "zh": [
+      "区域生长：在目标内选一个或多个种子点，按相似性准则（灰度差、纹理、颜色距离等）把满足条件的邻域像素不断并入区域，直到没有像素满足为止。关键：种子点选取、生长准则/停止条件；对噪声敏感，可能欠分割或过分割。",
+      "区域分裂与合并：把图像不断四等分，直到每个子块内的灰度一致（不满足均匀性就分裂）；再合并相邻且满足相似性准则的子块。无需选种子点，但计算量大、边界可能不自然。",
+      "分水岭：把梯度图像看成地形高度，灰度低处是盆地，水从极小值上升；不同盆地水将汇合处建“坝”，坝即分界线。梯度图在物体边界处高、内部平坦处低，因此分水岭线沿边界；直接使用易过分割。",
+      "改进：先做平滑/滤波或形态学开闭降噪；用标记（marker）指定内部前景标记和背景标记；在梯度图上做标记分水岭（把非标记极小值抑制），可以得到较干净、黏连目标也能分开的分割。常见流程：距离变换 → 找前景标记 → 强制最小 → 分水岭。"
+    ],
+    "en": [
+      "Region growing: start from one or more seeds inside objects and repeatedly attach neighboring pixels satisfying a similarity criterion (intensity difference, color, texture) until no more pixels qualify. Key choices: seeds and stopping rule. Noise can cause under- or over-segmentation.",
+      "Split-and-merge: recursively split the image into quadrants while a region is not homogeneous; then merge adjacent regions satisfying a similarity predicate. No seeds are needed, but computation is higher and boundaries may be blocky.",
+      "Watershed: view a gradient image as terrain; low-gradient areas are catchment basins. Water rises from local minima; where basins meet, a dam is built—the watershed line. Since gradients are high at object boundaries and low inside, watershed lines tend to follow object boundaries. Direct use easily over-segments from noise.",
+      "Improvements: smooth/denoise first; use markers for foreground and background; marker-controlled watershed suppresses non-marker minima. Typical pipeline: distance transform → foreground markers → impose minima → watershed. Markers prevent over-segmentation and separate touching objects."
+    ]
+  }
+]

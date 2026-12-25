@@ -1,0 +1,128 @@
+[
+  {
+    "id": "04-01",
+    "chapter": "04",
+    "slug": "linear-and-piecewise-linear-gray-transformation",
+    "title_zh": "灰度线性变换与分段线性变换",
+    "title_en": "Linear and Piecewise-Linear Gray-Level Transformations",
+    "tags": ["gray-transform", "contrast", "formula"],
+    "formula": "s = a·r + b;  slope of a segment = (s_b − s_a)/(r_b − r_a)",
+    "zh": [
+      "灰度线性变换：s = a·r + b（r 为输入灰度，s 为输出）。|a|>1 时斜率变陡、对比度增大；0<a<1 时对比度减小；a<0 可做亮度反转。b 控制整体明暗，不改变线性段内的对比度。",
+      "局限：线性变换对所有灰度一视同仁。若直方图集中在较窄区间，可先把该区间拉伸到全范围；超出区间两端会被截断成纯黑或纯白，可能丢失细节。",
+      "分段线性变换：把灰度轴分成若干区间，每段用独立直线。转折点 (r_k, s_k) 的斜率 k_i=(s_i−s_{i−1})/(r_i−r_{i−1})；提高目标灰度段的斜率即可增强该段对比度，同时压缩其他段。",
+      "设计原则：折点应落在直方图的谷或关注目标的灰度范围；一般保持各段斜率非负（单调），避免灰度顺序翻转；公式比线性变换灵活，但折点需按任务选取。"
+    ],
+    "en": [
+      "Linear gray transformation: s = a·r + b, with input gray r and output gray s. |a|>1 steepens the mapping and increases contrast; 0<a<1 reduces contrast; a<0 reverses intensities. The offset b changes overall brightness but not contrast inside the unclipped range.",
+      "Limitation: one slope treats all gray levels equally. If the histogram lies in a narrow band, stretch that band to the full range; values beyond the chosen ends clip to black or white and lose detail.",
+      "Piecewise-linear transformation: partition the gray axis into intervals, each with its own line. For breakpoints (r_i, s_i), the slope is k_i=(s_i−s_{i−1})/(r_i−r_{i−1}). Increase the slope for the target gray band to enhance its contrast while compressing other bands.",
+      "Design rules: place breakpoints at histogram valleys or at the gray range of the object of interest; usually keep slopes nonnegative (monotonic) so gray ordering is preserved. This is more flexible than one line but needs task-dependent breakpoints."
+    ]
+  },
+  {
+    "id": "04-02",
+    "chapter": "04",
+    "slug": "nonlinear-transforms-and-histogram-equalization",
+    "title_zh": "对数变换、伽马变换与直方图均衡化",
+    "title_en": "Logarithmic, Gamma, and Histogram-Equalization Transforms",
+    "tags": ["gray-transform", "histogram", "enhancement"],
+    "formula": "s = c·log(1+r);  s = c·r^γ;  s = T(r) = (L−1)·Σ_{j=0}^{r} p(r_j)",
+    "zh": [
+      "对数变换 s = c·log(1+r)（r 需非负）压缩高灰度、扩展低灰度，适合暗部细节增强（如傅里叶频谱显示）；缺点是亮部对比被压低。",
+      "伽马（幂律）变换 s = c·r^γ（常先归一化到 [0,1]）：γ<1 提亮暗部、扩展低灰度；γ>1 压暗暗部、扩展高灰度；γ=1 为恒等。显示器/相机的非线性常用伽马校正。",
+      "直方图均衡化：把输入直方图经累积分布函数变换 s=T(r)=(L−1)∫p_r(w)dw≈(L−1)Σp(r_j)，使输出灰度近似均匀分布。它自动、全局、无需参数，能拉开密集灰度级、提高整体对比度。",
+      "局限：可能把噪声一起放大、过度增强某些区域；离散灰度只能近似均匀，可能合并原有灰度级；对局部/不均匀光照与特定目标增强不如自适应、局部均衡或规定化。"
+    ],
+    "en": [
+      "Log transform s = c·log(1+r) (r nonnegative) compresses high gray levels and expands low ones, useful for dark-detail enhancement and displaying Fourier spectra; bright-region contrast is reduced.",
+      "Gamma (power-law) transform s = c·r^γ on normalized [0,1] values: γ<1 lifts shadows and expands low intensities; γ>1 darkens shadows and expands highlights; γ=1 is identity. Gamma correction compensates nonlinear display/camera response.",
+      "Histogram equalization applies the cumulative distribution: s=T(r)=(L−1)∫p_r(w)dw≈(L−1)Σ p(r_j). The output histogram is approximately uniform. It is automatic, global, parameter-free, and stretches dense gray ranges to improve overall contrast.",
+      "Limitations: noise can be amplified, some regions over-enhanced, discrete levels cannot be perfectly uniform and may merge; for local or nonuniform illumination and specific objects, adaptive/local equalization or histogram specification can be better."
+    ]
+  },
+  {
+    "id": "04-03",
+    "chapter": "04",
+    "slug": "geometric-transforms-and-interpolation",
+    "title_zh": "图像几何变换与灰度插值",
+    "title_en": "Geometric Transformations and Gray-Level Interpolation",
+    "tags": ["geometry", "interpolation", "formula"],
+    "formula": "nearest: 1 point; bilinear: 4 neighbors; bicubic: 16 neighbors",
+    "zh": [
+      "基本几何变换：平移（每点加 tx,ty）、旋转（绕原点/指定中心旋转 θ）、比例缩放（x、y 各乘比例）、镜像（水平/垂直/对角翻转）、剪切。任意仿射变换可用齐次坐标矩阵统一表示，并可按顺序复合。",
+      "坐标变换后输出像素常落在非整数位置，需灰度插值。最近邻插值取最近的一个输入像素，最快、能保留原灰度、但产生锯齿/块状；双线性用周围 4 点按距离加权平均，较平滑但可能模糊边缘；双三次用周围 16 点三次多项式，更细腻但计算量最大。",
+      "工程实现用逆映射：遍历每个输出像素，反变换求输入坐标，再做插值，避免正向映射产生空洞。",
+      "任意角度旋转会影响图像质量：重采样会模糊或产生锯齿、画布不足会裁掉角部、多次旋转会累积误差。旋转 90°/180°/270°（镜像同理）可只重排像素、不插值；对分割标签图应使用最近邻，不能平均类别编号。"
+    ],
+    "en": [
+      "Basic geometric transforms: translation adds (tx,ty) to every point; rotation turns by θ about the origin or a given center; scaling multiplies x and y; mirroring flips horizontally, vertically, or diagonally; shearing slants axes. Affine transforms compose in homogeneous coordinates.",
+      "After coordinate transformation, output pixels often fall at noninteger positions and need gray-level interpolation. Nearest neighbor uses the single closest input pixel: fastest, preserves original values, but creates jaggies/blockiness. Bilinear interpolation weights four neighbors by distance: smoother but can blur edges. Bicubic uses 16 neighbors and cubic polynomials: sharper detail at the highest cost.",
+      "Implement inverse mapping: visit every output pixel, inverse-transform to input coordinates, and interpolate there. This avoids holes that forward mapping can leave.",
+      "Arbitrary-angle rotation can degrade quality: resampling blurs or aliases, a small canvas crops corners, repeated rotations accumulate error. Rotations by 90°/180°/270° and reflections can rearrange pixels without interpolation. For label images always use nearest neighbor, because averaging class numbers is meaningless."
+    ]
+  },
+  {
+    "id": "04-04",
+    "chapter": "04",
+    "slug": "spatial-filtering",
+    "title_zh": "空间滤波：卷积、平滑与锐化",
+    "title_en": "Spatial Filtering: Convolution, Smoothing, and Sharpening",
+    "tags": ["filtering", "convolution", "median", "sharpening"],
+    "formula": "g(x,y) = ΣΣ w(s,t)·f(x+s,y+t);  mean/Gaussian = low-pass;  Laplacian/unsharp = high-pass",
+    "zh": [
+      "模板（卷积核/邻域）在图像上滑动，把核系数与对应像素值逐项相乘再求和，结果赋给模板中心位置。用于卷积前需将核旋转 180°；相关与卷积在核对称时相同。核通常归一化，避免改变整体亮度。",
+      "平滑（低通）：均值滤波把邻域像素求平均，简单快速但会模糊边缘；高斯滤波按距离加权（越近权重越大），更符合噪声统计；平滑能降低随机噪声，但会损失细节与边缘。",
+      "中值滤波：非线性滤波，以窗口内像素的中值替代中心值；对椒盐噪声（脉冲噪声）非常有效，且比线性均值更能保留边缘，但计算量较大、对高斯噪声不如均值。",
+      "锐化（高通）：用梯度/拉普拉斯或非锐化掩模增强灰度突变与边缘，突出细节；但会放大噪声，常需先平滑；模板系数和为零时平坦区不变。滤波时还要注意边界填充（零、复制、反射）。"
+    ],
+    "en": [
+      "A mask/kernel slides over the image. Multiply its coefficients by the covered pixel values, sum them, and assign the result to the center pixel. True convolution rotates the kernel by 180°; correlation and convolution coincide for symmetric kernels. Kernels are usually normalized to preserve mean brightness.",
+      "Smoothing (low-pass): mean filtering averages the neighborhood—simple and fast but blurs edges. Gaussian filtering weights neighbors by distance, closer pixels more, and matches typical noise models. Smoothing reduces random noise at the cost of fine detail and edge sharpness.",
+      "Median filtering is nonlinear: replace the center by the median in a window. It is very effective against salt-and-pepper impulses and preserves edges better than a linear mean, but costs more computation and is less effective on Gaussian noise.",
+      "Sharpening (high-pass): gradient, Laplacian, or unsharp masking enhances gradients and edges to reveal detail, but amplifies noise, so smoothing is often applied first. A zero-sum kernel leaves flat regions unchanged. Mind boundary padding (zero, replicate, reflect)."
+    ]
+  },
+  {
+    "id": "04-05",
+    "chapter": "04",
+    "slug": "binary-morphology-erosion-and-dilation",
+    "title_zh": "二值形态学：腐蚀与膨胀",
+    "title_en": "Binary Morphology: Erosion and Dilation",
+    "tags": ["morphology", "erosion", "dilation", "calculation"],
+    "formula": "Erosion: A⊖B = {z | B_z ⊆ A};  Dilation: A⊕B = {z | (B̂)_z ∩ A ≠ ∅}",
+    "zh": [
+      "结构元素（SE）B 是一个定义了原点的小集合（常为 3×3 全 1、十字、矩形、圆盘等），在图像上滑动。约定白色/1 为前景。",
+      "腐蚀 A⊖B = {z | B 平移 z 后完全包含在 A 中}：把结构元素中心对准像素，当且仅当 B 的所有有效位置都落在前景 1 上，输出才为 1；否则为 0。效果：前景收缩、消除小的亮斑和细毛刺、断开细小连接。",
+      "膨胀 A⊕B = {z | B 关于原点反射后平移 z 与 A 有交集}：结构元素覆盖范围内只要碰到至少一个前景 1，输出即为 1；对对称 SE 不需考虑反射。效果：前景扩张、填充小孔和小凹槽、连接邻近目标。",
+      "计算要点：题目通常默认 SE 中心为原点、图外补 0；注意有些 SE 不对称，膨胀要用其反射。灰度形态学把“全 1/至少一个 1”换成取最小值/最大值：腐蚀取 SE 邻域最小灰度，膨胀取最大灰度。"
+    ],
+    "en": [
+      "A structuring element (SE) B is a small set with a defined origin—often a 3×3 all-ones square, a cross, a rectangle, or a disk—that slides over the image. Take white/1 as foreground.",
+      "Erosion A⊖B = {z | the translate B_z is entirely contained in A}. Align the SE origin with a pixel: the output is 1 only if every active SE position hits foreground 1; otherwise 0. Effects: shrink foreground, remove small bright specks and thin protrusions, break narrow bridges.",
+      "Dilation A⊕B = {z | the reflected SE shifted by z intersects A}. Output 1 if the SE footprint hits at least one foreground pixel; for symmetric SEs reflection is irrelevant. Effects: enlarge foreground, fill small holes and gaps, join nearby objects.",
+      "Calculation conventions: SE origin at its center by default and zero padding outside the image; for asymmetric SEs dilation must use the reflected SE. Grayscale morphology replaces all-ones/exists-one with min/max: erosion takes the local minimum over the SE, dilation the local maximum."
+    ]
+  },
+  {
+    "id": "04-06",
+    "chapter": "04",
+    "slug": "opening-closing-and-hit-or-miss",
+    "title_zh": "开运算、闭运算与击中—击不中变换",
+    "title_en": "Opening, Closing, and Hit-or-Miss Transform",
+    "tags": ["morphology", "opening", "closing", "calculation"],
+    "formula": "Opening: A∘B = (A⊖B)⊕B;  Closing: A•B = (A⊕B)⊖B",
+    "zh": [
+      "开运算 = 先腐蚀后膨胀：A∘B=(A⊖B)⊕B。它能去掉比 SE 小的前景亮斑、细小毛刺，断开细小连接，使轮廓更光滑，同时大体保持目标面积。",
+      "闭运算 = 先膨胀后腐蚀：A•B=(A⊕B)⊖B。它能填平小孔、小缺口和窄缝，连接相邻目标，使边界平滑，大体保持面积。",
+      "基本性质：开、闭都属于组合形态学运算；不是可逆运算；开运算具有反扩张性（结果⊆原图），闭运算具有扩张性（原图⊆结果）；开、闭均幂等（重复一次不再变化），并随原图递增。",
+      "选择：去外部小白点用开运算，填内部小黑孔用闭运算；SE 过大会删除真实小目标或把相邻物体粘连。击中—击不中变换用一对不相交 SE（前景 hit、背景 miss）精确检测特定形状的位置（如端点、角点），是细化/骨架化及形状匹配的基础。"
+    ],
+    "en": [
+      "Opening = erosion followed by dilation: A∘B=(A⊖B)⊕B. It removes foreground specks and thin protrusions smaller than the SE and breaks narrow bridges, smoothing contours while largely preserving area.",
+      "Closing = dilation followed by erosion: A•B=(A⊕B)⊖B. It fills small dark holes, notches, and narrow gaps, joins nearby objects, and smooths boundaries while largely preserving area.",
+      "Properties: opening and closing are compound morphological operations and not reversible. Opening is anti-extensive (result ⊆ original), closing is extensive (original ⊆ result); both are idempotent (repeating has no further effect) and increasing.",
+      "Use opening to remove small white dots outside objects and closing to fill small black holes inside them. Excessively large SEs can delete genuine small objects or merge neighboring objects. Hit-or-miss uses a pair of disjoint SEs (foreground hit, background miss) to locate a specific shape such as endpoints or corners; it underlies thinning/skeletonization and shape detection."
+    ]
+  }
+]

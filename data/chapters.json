@@ -1,0 +1,82 @@
+[
+  {
+    "id": "01",
+    "slug": "01-overview",
+    "title_zh": "第1章 数字图像处理概述",
+    "title_en": "Ch.1 · Overview of Digital Image Processing",
+    "textbook_chapter": "第1章",
+    "priority": "foundation"
+  },
+  {
+    "id": "02",
+    "slug": "02-image-acquisition",
+    "title_zh": "第2章 图像采集系统",
+    "title_en": "Ch.2 · Image Acquisition Systems",
+    "textbook_chapter": "第2章",
+    "priority": "core"
+  },
+  {
+    "id": "03",
+    "slug": "03-digital-image-basics",
+    "title_zh": "第3章 数字图像基础",
+    "title_en": "Ch.3 · Digital Image Fundamentals",
+    "textbook_chapter": "第3章",
+    "priority": "core"
+  },
+  {
+    "id": "04",
+    "slug": "04-preprocessing",
+    "title_zh": "第4章 图像预处理技术",
+    "title_en": "Ch.4 · Image Preprocessing",
+    "textbook_chapter": "第4章",
+    "priority": "core"
+  },
+  {
+    "id": "05",
+    "slug": "05-image-segmentation",
+    "title_zh": "第7章 图像分割技术",
+    "title_en": "Ch.7 · Image Segmentation",
+    "textbook_chapter": "第7章",
+    "priority": "core"
+  },
+  {
+    "id": "06",
+    "slug": "06-feature-extraction",
+    "title_zh": "第8章 图像特征提取与选择",
+    "title_en": "Ch.8 · Feature Extraction and Selection",
+    "textbook_chapter": "第8章",
+    "priority": "core"
+  },
+  {
+    "id": "07",
+    "slug": "07-image-matching",
+    "title_zh": "第9章 图像匹配",
+    "title_en": "Ch.9 · Image Matching",
+    "textbook_chapter": "第9章",
+    "priority": "core"
+  },
+  {
+    "id": "08",
+    "slug": "08-motion-analysis",
+    "title_zh": "补充① 运动图像序列分析",
+    "title_en": "Supplement · Motion Image Sequence Analysis",
+    "textbook_chapter": "补充",
+    "priority": "supplement"
+  },
+  {
+    "id": "09",
+    "slug": "09-deformable-models",
+    "title_zh": "补充② 变形模型技术",
+    "title_en": "Supplement · Deformable Models",
+    "textbook_chapter": "补充",
+    "priority": "supplement"
+  },
+  {
+    "id": "10",
+    "slug": "10-license-plate",
+    "title_zh": "补充③ 车牌识别工程示例",
+    "title_en": "Supplement · License Plate Recognition Example",
+    "textbook_chapter": "补充",
+    "priority": "application"
+  }
+]

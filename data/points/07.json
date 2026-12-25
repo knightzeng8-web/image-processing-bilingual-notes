@@ -1,0 +1,150 @@
+[
+  {
+    "id": "07-01",
+    "chapter": "07",
+    "slug": "image-matching-and-template-matching",
+    "title_zh": "图像匹配的目的、类别与基本思想",
+    "title_en": "Image Matching: Purpose, Categories, and Basic Idea",
+    "tags": ["matching", "template-matching", "overview"],
+    "zh": [
+      "图像匹配的目的：在两幅图像之间找出对应点、对应区域或共同景物；可确定目标位置、估计位移/几何变换，或在大搜索图中定位给定模板。应用包括工业定位、立体视觉、图像配准、拼接、运动跟踪。",
+      "按比对对象分三大类：①基于灰度相关——直接比较像素灰度；②基于变换域——比较傅里叶/相位等变换系数；③基于特征相关——先提取角点、边缘、SIFT/ORB 等特征，再比较描述子。",
+      "基于灰度相关的模板匹配：给定小模板 T 和搜索图 S，把模板在图上逐像素滑动，在每个位置计算一个相似度或误差测度；误差型取最小、相关型取最大，对应极值的位置即最佳匹配。",
+      "匹配一般流程：准备模板、确定搜索范围（可用金字塔/预测缩小搜索区）→ 逐个候选窗口计算匹配测度 → 取极值并定位 → 必要时做亚像素精化。基本滑窗法计算量约为候选位置数×模板像素数。"
+    ],
+    "en": [
+      "Purpose of image matching: find corresponding points, regions, or common objects between two images; determine target location, estimate displacement/geometric transformation, or locate a known template inside a larger search image. Applications: industrial localization, stereo vision, image registration, stitching, motion tracking.",
+      "Three categories by what is compared: gray-level correlation compares pixel intensities directly; transform-domain matching compares Fourier/phase or other coefficients; feature-based matching extracts corners, edges, SIFT/ORB features and compares descriptors.",
+      "Gray-level template matching: place a small template T on a search image S and slide it pixel by pixel. At each position compute an error or similarity measure; error is minimized or similarity maximized. The best position is the extremum.",
+      "Typical process: prepare the template and search region (possibly narrowed by a pyramid or prediction) → evaluate the measure for candidate windows → take the extremum and locate the match → optionally refine to subpixel. Brute-force cost is roughly number of windows × pixels per template."
+    ]
+  },
+  {
+    "id": "07-02",
+    "chapter": "07",
+    "slug": "gray-similarity-measures",
+    "title_zh": "灰度相关匹配测度：MAD、SAD、SSD、NCC",
+    "title_en": "Gray-Level Matching Measures: MAD, SAD, SSD, and NCC",
+    "tags": ["matching", "similarity", "formula", "calculation"],
+    "formula": "MAD=(1/MN)Σ|S−T|; SAD=Σ|S−T|; SSD=Σ(S−T)²; NCC=max of normalized correlation",
+    "zh": [
+      "MAD（平均绝对差）= (1/MN)Σ|S(x,y)−T(x,y)|；SAD（绝对差和）=Σ|S−T|。两者都取最小值。固定模板尺寸时 MAD 只是 SAD 除以常数 MN，候选窗口的排序完全相同。",
+      "SSD（误差平方和）=Σ(S−T)²，也取最小值；它对大的单点误差平方后惩罚更重，因此结果可能不同于 SAD。SAD、MAD 对整体亮度差敏感；NCC 归一化可抵消部分增益/亮度变化。",
+      "NCC（归一化互相关）：将窗口与模板的互相关除以各自能量/模长，得到归一化值（常见为去均值相关系数），越相似越接近 1，取最大值。归一化使它对整体比例增益不敏感；去均值版本还可抑制恒定亮度偏移，但分母为 0 的窗口要单独处理。",
+      "总结方向：MAD、SAD、SSD 取最小；NCC 取最大。SAD/MAD 是 L1 型、稳健但绝对值不光滑；SSD 是 L2 型，对离群大幅误差更重。它们都不具旋转、缩放不变性，仅在固定尺度和方向下比较有效。"
+    ],
+    "en": [
+      "MAD (mean absolute difference) = (1/MN)Σ|S−T|; SAD (sum of absolute differences) = Σ|S−T|. Both are minimized. With a fixed template size, MAD is SAD divided by constant MN, so candidate rankings are identical.",
+      "SSD (sum of squared differences) = Σ(S−T)², also minimized. Squaring penalizes large single-pixel errors strongly, so its ranking may differ from SAD. SAD/MAD are sensitive to global intensity shifts; NCC normalization reduces that sensitivity.",
+      "NCC (normalized cross-correlation): divide the window–template cross-correlation by their energies/norms to get a normalized score (often mean-subtracted correlation coefficient). More similar windows approach 1, so maximize it. Normalization makes it insensitive to a global gain; mean subtraction also handles constant brightness offset; guard zero denominator.",
+      "Summary: MAD, SAD, SSD are minimized; NCC is maximized. SAD/MAD are L1-like and robust but non-smooth; SSD is L2-like and punishes large errors more. None is invariant to rotation/scale; they work for fixed orientation and scale."
+    ]
+  },
+  {
+    "id": "07-03",
+    "chapter": "07",
+    "slug": "ssda-and-satd",
+    "title_zh": "快速匹配测度：SSDA 与 SATD",
+    "title_en": "Fast Matching Measures: SSDA and SATD",
+    "tags": ["matching", "ssda", "satd", "speed"],
+    "zh": [
+      "SSDA（序贯相似性检测算法）：对每个候选窗口，把模板与窗口的像素绝对差（常先去均值）逐点累加；在累加过程中若误差已超过预设阈值 T，立即停止并排除该窗口。只有误差始终很小的候选才会被完整算完。",
+      "SSDA 为什么快：大多数错误位置在累加前几个像素时就超过阈值，只计算了少数点；累计到阈值所需点数越多通常表示越相似。阈值 T 的大小影响速度与是否漏掉好候选；去均值后对亮度偏移更稳。",
+      "SATD（Sum of Absolute Transformed Differences）：先求窗口与模板的残差 e=S−T，对 e 做二维 Hadamard 变换 H，再对变换系数取绝对差之和：SATD=Σ|H(e)|（归一口径按题目），取最小值。它相当于在变换域度量残差，能用加减实现，适合硬件/快速编码。",
+      "区别：SAD 直接在灰度域对残差取绝对值求和；SATD 先 Hadamard 变换再取 L1，能量集中和去相关可能使其更贴合视觉误差；SSDA 与它们不是同一种“距离”，而是一种提前终止的加速策略。"
+    ],
+    "en": [
+      "SSDA (sequential similarity detection algorithm): for each candidate window, accumulate absolute template–window differences pixel by pixel (often after mean removal). If the running error exceeds a preset threshold T, stop immediately and reject the window. Only very similar candidates are fully evaluated.",
+      "Why fast: most wrong positions exceed T after only a few pixels. More accumulated points before reaching the threshold generally indicates a better candidate. Threshold choice trades speed against missing good candidates; mean removal increases robustness to brightness offset.",
+      "SATD (sum of absolute transformed differences): compute residual e=S−T, apply a 2-D Hadamard transform H, then sum absolute transformed coefficients: SATD=Σ|H(e)| (normalization per convention), minimized. It measures error in a transform domain, uses only additions/subtractions, and suits fast hardware/codec search.",
+      "Distinction: SAD sums absolute residuals in the intensity domain; SATD adds a Hadamard transform before the L1 sum, decorrelating and compacting residual energy. SSDA is not a new distance but an early-termination acceleration strategy."
+    ]
+  },
+  {
+    "id": "07-04",
+    "chapter": "07",
+    "slug": "transform-domain-and-phase-correlation",
+    "title_zh": "变换域模板匹配与相位相关",
+    "title_en": "Transform-Domain Template Matching and Phase Correlation",
+    "tags": ["matching", "fft", "phase-correlation"],
+    "formula": "Cross-correlation via FFT: IFFT( F(S)·conj(F(T)) );  Phase correlation: IFFT( (F_S·conj(F_T))/|F_S·conj(F_T)| )",
+    "zh": [
+      "变换域匹配：把图像/模板变换到另一表示域，在变换域度量相似性或利用变换性质估计位移。频域中，空间域的卷积/互相关对应频域相乘，从而可用 FFT 快速计算所有平移位置的匹配。",
+      "FFT 互相关步骤：把搜索图和模板补零到相同尺寸（避免周期卷积回绕）→ 分别做 FFT → 搜索图频谱乘模板频谱的复共轭 → IFFT 得互相关图 → 在有效平移范围内找峰值，峰值位置对应模板位置（需注意坐标翻转/循环移位）。",
+      "相位相关：对互相关谱取相位，即除以模长（或加小量避免零除）得归一化交叉功率谱，再做 IFFT；理想整体平移时相关峰很尖锐，能估计平移且对光照亮度变化较稳健。峰值需做亚像素插值（如抛物线拟合）。",
+      "适用与局限：FFT/相位相关擅长两幅同尺寸图像的整体平移配准；旋转、尺度变化需先转换到对数极坐标或借助特征匹配。边界、填充、频谱泄漏会影响峰值；整幅图无重叠或非平移变换时不可靠。"
+    ],
+    "en": [
+      "Transform-domain matching maps images or templates into another domain to measure similarity or exploit transform properties. In frequency domain, convolution/cross-correlation becomes multiplication, so FFT computes match scores for all shifts efficiently.",
+      "FFT cross-correlation steps: zero-pad the search image and template to a common size (avoid circular wraparound) → FFT each → multiply the search spectrum by the complex conjugate of the template spectrum → inverse FFT to obtain the correlation map → find the peak in valid shift range and map to template position (mind coordinate reversal/wraparound).",
+      "Phase correlation: normalize the cross-power spectrum by its magnitude (add a small epsilon for zero division), then inverse FFT. For a pure translation the correlation peak is very sharp; it estimates global shift robustly under brightness changes. Subpixel accuracy comes from peak interpolation such as a parabola.",
+      "Scope and limits: FFT/phase correlation is best for global translation of same-size images. Rotation or scale requires log-polar mapping or feature-based matching. Borders, padding, and spectral leakage affect the peak; non-overlapping or non-translation scenes are unreliable."
+    ]
+  },
+  {
+    "id": "07-05",
+    "chapter": "07",
+    "slug": "sift",
+    "title_zh": "SIFT 算法：定义、作用与四步流程",
+    "title_en": "SIFT: Definition, Role, and Four-Step Pipeline",
+    "tags": ["matching", "sift", "local-feature"],
+    "formula": "Descriptor: 4×4 spatial bins × 8 orientation bins = 128-D;  matching: Euclidean distance + ratio test",
+    "zh": [
+      "SIFT（Scale-Invariant Feature Transform，尺度不变特征变换）：检测并描述图像中的局部关键点，广泛应用于目标识别、图像配准、拼接和三维重建。其特点是对一定范围的尺度缩放、旋转、视角和亮度变化较稳健。",
+      "①尺度空间极值检测：对图像做多尺度高斯平滑，构建高斯差分金字塔（DoG ≈ LoG），在空间位置和尺度两个维度上寻找局部极大/极小作为候选关键点。",
+      "②关键点精定位：对候选点做子像素插值，剔除低对比度点（对噪声敏感）和边缘响应强的点（DoG 在边缘也有强响应但定位不稳），得到稳定关键点及尺度。",
+      "③方向赋值：在关键点邻域统计梯度方向直方图（按梯度幅值加权），取主峰为主方向（可保留多个≥80%主峰的次方向），使描述子对旋转不变。",
+      "④生成描述子：将邻域按主方向旋转对齐，分成 4×4 子区，每区统计 8 个方向的梯度直方图，得到 4×4×8=128 维浮点描述子；再归一化以抑制光照变化。匹配用欧氏距离（最近邻/次近邻比值<0.8），误配可用 RANSAC 剔除。"
+    ],
+    "en": [
+      "SIFT (Scale-Invariant Feature Transform) detects and describes local keypoints for object recognition, image registration, stitching, and 3-D reconstruction. It is robust over a range of scale, rotation, viewpoint, and illumination changes.",
+      "1) Scale-space extrema detection: smooth images at multiple scales, build a difference-of-Gaussians (DoG, approximating LoG) pyramid, and find local maxima/minima across both space and scale as candidate keypoints.",
+      "2) Keypoint localization: subpixel interpolation, rejection of low-contrast candidates (noise-sensitive) and strong edge responses (unstable along edges), yielding stable keypoints with assigned scales.",
+      "3) Orientation assignment: compute a gradient-orientation histogram in the keypoint neighborhood weighted by gradient magnitude; assign the dominant peak (and secondary peaks ≥80% of the maximum) as orientation(s), giving rotational invariance.",
+      "4) Descriptor: rotate the neighborhood to the assigned orientation, divide it into 4×4 blocks, and compute an 8-bin gradient histogram in each block → 4×4×8=128-D floating-point vector; normalize to reduce illumination effects. Match by Euclidean distance with nearest/next ratio below ~0.8; reject outliers with RANSAC."
+    ]
+  },
+  {
+    "id": "07-06",
+    "chapter": "07",
+    "slug": "orb-pipeline",
+    "title_zh": "ORB 算法：检测、描述、匹配全流程",
+    "title_en": "ORB: Complete Detection, Description, and Matching Pipeline",
+    "tags": ["matching", "orb", "workflow", "fast"],
+    "formula": "oFAST + rBRIEF → Hamming distance → RANSAC homography; θ = atan2(m01, m10)",
+    "zh": [
+      "ORB（Oriented FAST and Rotated BRIEF）＝ oFAST 关键点检测 + rBRIEF 二进制描述子，速度比 SIFT/SURF 快、存储小，适合实时场景。答题按流程写：",
+      "① oFAST 检测：在图像金字塔各层用 FAST 检测角点（圆形邻域内足够多灰度差超阈值的点）；按 Harris 响应/非极大值抑制保留稳定角点，并计算中心到灰度质心的方向 θ=atan2(m01,m10)，使特征具有旋转方向。",
+      "② rBRIEF 描述：在旋转对齐后的邻域内选若干像素点对，比较两点灰度大小生成 0/1 串；通过贪心选出低相关、高区分力的采样点对（rBRIEF），得到二进制描述子。",
+      "③ 匹配：两个二进制描述子用 Hamming 距离（异或后数1的个数）比较，取最近邻（常设比值/阈值）作为初匹配；汉明距离小也可能误配。",
+      "④ 几何验证：用 RANSAC 随机采样多对点估计单应矩阵 H，保留满足几何一致性的内点、剔除外点（局部外观相似但位置不满足同一变换的误配）；最后用 H 经 imwarp 配准/拼接。特点：速度快、二进制省内存、对旋转稳健，尺度适应性有限（依赖金字塔），大幅视角/模糊下不如 SIFT 稳定。"
+    ],
+    "en": [
+      "ORB (Oriented FAST and Rotated BRIEF) = oFAST keypoint detector + rBRIEF binary descriptor. It is faster and more compact than SIFT/SURF for real-time use. Present it as a pipeline:",
+      "1) oFAST detection: run FAST at layers of an image pyramid (corner where enough pixels in a circular neighborhood differ in intensity beyond a threshold). Retain stable corners by Harris response/non-maximum suppression, and compute orientation from intensity centroid to the center: θ=atan2(m01,m10).",
+      "2) rBRIEF description: on the rotation-aligned patch, compare selected pixel pairs and write a 0/1 bit per pair. Greedy selection of low-correlation, high-variance pairs gives rBRIEF binary descriptors.",
+      "3) Matching: compare binary descriptors by Hamming distance = number of differing bits after XOR; nearest neighbor with ratio/threshold. A small Hamming distance alone can still be a false match.",
+      "4) Geometric verification: RANSAC randomly samples point pairs, estimates homography H, keeps geometrically consistent inliers, rejects outliers whose local appearance looked similar. Warp/stitch with H. ORB is fast and memory-light with rotation robustness; scale robustness is limited (depends on pyramid), and it is less stable than SIFT for large viewpoint/blur changes."
+    ]
+  },
+  {
+    "id": "07-07",
+    "chapter": "07",
+    "slug": "sift-surf-orb-comparison",
+    "title_zh": "SIFT、SURF 与 ORB 三种局部特征对比",
+    "title_en": "Comparing SIFT, SURF, and ORB Local Features",
+    "tags": ["matching", "sift", "surf", "orb", "comparison"],
+    "zh": [
+      "SIFT：128 维浮点梯度直方图描述子；尺度/旋转不变性较好、精度高；计算和存储开销最大，适合离线、精度优先的配准。",
+      "SURF：用积分图和平方滤波框近似 Hessian 检测尺度空间，用 Haar 小波响应构成 64（或 128）维浮点描述子；较快，精度与速度折中，但抗尺度/旋转仍较好。",
+      "ORB：金字塔 FAST 角点 + 灰度质心方向 + rBRIEF 二进制描述子；用 Hamming 距离匹配，最快、最省存储，但尺度与视角稳定性有限，适合实时/嵌入式。",
+      "对比维度可从：描述子维数与形式、匹配距离、尺度/旋转鲁棒性、速度/内存、适用场景来答。"
+    ],
+    "en": [
+      "SIFT: 128-D floating-point gradient-histogram descriptor; strong scale/rotation robustness and high accuracy; highest computation and storage cost, suited to offline accuracy-first registration.",
+      "SURF: uses integral images and box filters to approximate Hessian scales, and Haar-wavelet responses to form a 64(–128)-D floating descriptor; faster, a compromise between speed and accuracy with good robustness.",
+      "ORB: FAST corners over a pyramid, intensity-centroid orientation, rBRIEF binary descriptor, Hamming-distance matching. Fastest and most compact, with limited scale/viewpoint stability; suitable for real-time and embedded use.",
+      "Compare along: descriptor dimensionality/type, matching metric, scale/rotation robustness, speed/memory, and typical applications."
+    ]
+  }
+]

@@ -1,0 +1,127 @@
+[
+  {
+    "id": "03-01",
+    "chapter": "03",
+    "slug": "sampling-quantization-bit-depth",
+    "title_zh": "采样、量化与位深度",
+    "title_en": "Sampling, Quantization, and Bit Depth",
+    "tags": ["digitization", "resolution", "bit-depth"],
+    "formula": "L = 2^b;  8-bit grayscale: L = 256",
+    "zh": [
+      "采样决定在空间上取多少个点（像素网格多密）；量化决定每个采样点的幅值用多少个离散等级表示。",
+      "空间分辨率不足：细节丢失、锯齿、摩尔纹/混叠；灰度（量化）分辨率不足：平滑区域出现阶梯状假轮廓。",
+      "位深度 b 位 → 灰度级 L = 2^b。8 位有 256 级，10 位有 1024 级，12 位有 4096 级；每增加 1 位，等级数翻倍。",
+      "采样与量化相互独立：提高位深度只能改善幅值精度，不能补回采样丢失的空间细节；反之亦然。"
+    ],
+    "en": [
+      "Sampling determines how many points are taken in space (how dense the pixel grid is). Quantization determines how many discrete levels represent the amplitude at each sample.",
+      "Insufficient spatial resolution loses detail and causes jagged edges, moiré patterns, or aliasing. Insufficient gray-level resolution causes stepped false contours in smooth regions.",
+      "Bit depth b gives L = 2^b gray levels: 8 bits → 256 levels, 10 bits → 1024, 12 bits → 4096. Each extra bit doubles the number of levels.",
+      "Sampling and quantization are independent: more bit depth improves amplitude precision only and cannot restore spatial detail lost by sampling, and vice versa."
+    ]
+  },
+  {
+    "id": "03-02",
+    "chapter": "03",
+    "slug": "pixel-adjacency-connectivity-and-boundaries",
+    "title_zh": "像素的邻域、邻接性与连通性",
+    "title_en": "Pixel Neighborhoods, Adjacency, Connectivity, and Boundaries",
+    "tags": ["pixels", "topology", "definition"],
+    "formula": "N4(x,y) = {(x±1,y),(x,y±1)};  N8 = N4 ∪ ND",
+    "zh": [
+      "对像素 p=(x,y)：4 邻域 N4 是上下左右四个相邻像素；对角邻域 ND 是四个对角像素；8 邻域 N8 = N4 ∪ ND。",
+      "4 邻接：q ∈ N4(p)；8 邻接：q ∈ N8(p)。混合（m）邻接：q ∈ N4(p)，或 q ∈ ND(p) 且 N4(p) 与 N4(q) 的交集中没有取值为 V 的像素。",
+      "邻接是相对的（两像素间的关系）；连通需要存在一条由同值 V 像素组成的邻接路径。区域 R 是连通的前景集合，其边界是 R 中与背景相邻的像素集合。",
+      "m 邻接可消除 8 邻接带来的二义性（一条 8 邻接路径可能“穿过”另一条路径的角接触），常用于边界跟踪和连通域处理。"
+    ],
+    "en": [
+      "For a pixel p=(x,y), the 4-neighborhood N4 contains the up, down, left, and right pixels; the diagonal neighborhood ND contains the four diagonal pixels; the 8-neighborhood N8 = N4 ∪ ND.",
+      "Two pixels with values from V are 4-adjacent if q ∈ N4(p), 8-adjacent if q ∈ N8(p). Mixed (m-)adjacent if q ∈ N4(p), or q ∈ ND(p) and N4(p) ∩ N4(q) contains no pixel with value in V.",
+      "Adjacency relates a pair of pixels; connectivity means there exists a path of adjacent pixels of the same value V. A region is a connected foreground set; its boundary consists of region pixels adjacent to the background.",
+      "Mixed adjacency removes ambiguities of 8-connectivity, where two 8-connected paths can meet through a corner. It is useful for boundary tracking and connected-component processing."
+    ]
+  },
+  {
+    "id": "03-03",
+    "chapter": "03",
+    "slug": "distance-measures",
+    "title_zh": "常用的图像距离测度",
+    "title_en": "Common Distance Measures in Digital Images",
+    "tags": ["distance", "formula"],
+    "formula": "d_E = √((x−s)²+(y−t)²);  d_4 = |x−s|+|y−t|;  d_8 = max(|x−s|,|y−t|)",
+    "zh": [
+      "欧氏距离：d_E(p,q) = √((x−s)² + (y−t)²)，对应直线距离，旋转不变，但开方计算量较大。",
+      "城市街区距离（市政距离）：d_4 = |x−s| + |y−t|，等价于只能沿上下左右移动的路径长度。",
+      "棋盘距离：d_8 = max(|x−s|, |y−t|)，等价于允许沿 8 个方向走一步的距离。",
+      "同一组坐标差 dx=3, dy=4：欧氏距离 5，城市街区距离 7，棋盘距离 4。测地距离则沿目标内部路径计算，常用于细化/骨架分析。"
+    ],
+    "en": [
+      "Euclidean distance: d_E(p,q) = √((x−s)² + (y−t)²). It is the straight-line distance and is rotation-invariant, but the square root costs more computation.",
+      "City-block (Manhattan) distance: d_4 = |x−s| + |y−t|, equal to the path length if only horizontal/vertical moves are allowed.",
+      "Chessboard distance: d_8 = max(|x−s|, |y−t|), equal to the number of steps when moves in all eight directions are allowed.",
+      "For dx=3, dy=4: Euclidean = 5, city-block = 7, chessboard = 4. Geodesic distance measures the path length inside an object and is useful for skeleton analysis."
+    ]
+  },
+  {
+    "id": "03-04",
+    "chapter": "03",
+    "slug": "grayscale-histogram",
+    "title_zh": "灰度直方图：定义、性质与作用",
+    "title_en": "Grayscale Histogram: Definition, Properties, and Uses",
+    "tags": ["histogram", "statistics", "definition"],
+    "formula": "p(r_k) = n_k / N,  Σ_k p(r_k) = 1",
+    "zh": [
+      "灰度直方图 h(r_k) = n_k：统计图像中灰度级 r_k 出现的像素个数 n_k；归一化直方图 p(r_k)=n_k/N，可看作灰度概率分布。",
+      "横轴是灰度级，纵轴是频数或频率。它反映整体灰度分布：峰的位置看亮度，分布宽度看对比度，双峰可用于分前景/背景。",
+      "性质：① 只反映灰度统计，不保留像素位置信息（多对一，直方图相同图像未必相同）；② 所有灰度频数之和为总像素数（归一化后为 1）；③ 不重叠区域的直方图具有可加性；④ 整幅图平移不会改变直方图。",
+      "用途：判断图像亮度范围与对比度、指导灰度变换/直方图均衡化、辅助选择阈值（双峰谷底、Otsu）、计算平均灰度和图像增强效果评价。"
+    ],
+    "en": [
+      "The grayscale histogram h(r_k)=n_k counts pixels with gray level r_k. A normalized histogram p(r_k)=n_k/N is an empirical gray-level probability distribution.",
+      "The horizontal axis is gray level and the vertical axis is count or relative frequency. It shows the overall gray distribution: peak location suggests brightness, spread suggests contrast, and two peaks can separate foreground from background.",
+      "Properties: (1) it contains counts only, no spatial information—many images can share one histogram; (2) counts sum to the number of pixels (normalized sum = 1); (3) histograms of disjoint regions add; (4) a pure translation of an image does not change its histogram.",
+      "Uses: assess brightness range and contrast, guide gray transformation or equalization, choose thresholds (bimodal valley, Otsu), compute mean intensity, and evaluate enhancement."
+    ]
+  },
+  {
+    "id": "03-05",
+    "chapter": "03",
+    "slug": "image-quality-assessment",
+    "title_zh": "图像质量评价：MSE、PSNR 与 SSIM",
+    "title_en": "Image Quality Assessment: MSE, PSNR, and SSIM",
+    "tags": ["quality", "mse", "psnr", "ssim", "formula"],
+    "formula": "MSE = (1/MN)ΣΣ[I(x,y)−K(x,y)]²;  PSNR = 10·log10(MAX²/MSE)",
+    "zh": [
+      "评价分主观（人眼评分）与客观（用参考图或统计模型计算）两类。客观指标有全参考、半参考和无参考。",
+      "均方误差 MSE：对两图逐像素差的平方取平均。MSE 越小，两图越接近；PSNR 由 MSE 定义，单位 dB，越大越好。",
+      "峰值信噪比：PSNR = 10 log10(MAX²/MSE)（dB），MAX 为最大可能灰度值（8 位图常取 255）。同一峰值和参考图下，MSE 越小 PSNR 越高。",
+      "结构相似性 SSIM 从亮度、对比度、结构三方面比较，取值[-1,1] 或 [0,1]，越接近 1 越好；更接近人眼感受。MSE/PSNR 逐像素误差大，可能与人眼主观感受不一致。"
+    ],
+    "en": [
+      "Image quality is assessed subjectively (human scores) or objectively (reference-based or blind/statistical). Objective measures include full-reference, reduced-reference, and no-reference methods.",
+      "Mean squared error: average squared per-pixel difference between a test image and a reference. Smaller MSE means closer images. PSNR is defined from MSE in decibels; larger is better.",
+      "Peak signal-to-noise ratio: PSNR = 10 log10(MAX²/MSE) dB, where MAX is the maximum possible intensity (255 for 8-bit images). With the same peak and reference, lower MSE gives higher PSNR.",
+      "Structural similarity SSIM compares luminance, contrast, and structure; it lies in [−1,1] or [0,1] and is better when closer to 1. It better matches human perception, whereas MSE/PSNR measure pixel errors and may disagree with perceived quality."
+    ]
+  },
+  {
+    "id": "03-06",
+    "chapter": "03",
+    "slug": "point-algebraic-and-geometric-operations",
+    "title_zh": "图像的点运算、代数运算与几何运算",
+    "title_en": "Point, Algebraic, and Geometric Operations on Images",
+    "tags": ["operations", "arithmetic", "geometry"],
+    "zh": [
+      "点运算：输出像素只由同一位置的输入像素决定，如灰度反转、阈值化、线性/非线性灰度映射（gamma、log），不改变空间位置关系。",
+      "代数运算（两幅同尺寸图像）：加法可用于多帧平均降噪（零均值噪声在相加时部分抵消）；减法用于运动检测/背景差分；乘法用掩膜保留感兴趣区域；除法可用于校正不均匀光照或传感器响应增益（要处理分母为零）。",
+      "几何运算：平移、旋转、缩放、镜像、剪切的坐标变换；正向映射把输入坐标送输出，逆向映射为每个输出像素回找输入坐标并插值，不会留下空像素。",
+      "二维仿射变换写成齐次坐标 3×3 矩阵，可统一平移、比例、旋转、镜像；非线性几何校正常用多项式或透视（单应）变换。坐标变换后必须用插值赋灰度值。"
+    ],
+    "en": [
+      "Point operations: the output at a pixel depends only on the input at the same pixel—negation, thresholding, linear/nonlinear gray mappings such as gamma or log. They do not move pixels.",
+      "Algebraic operations between same-size images: addition supports multi-frame averaging for noise reduction; subtraction detects changes or moving objects via background differencing; multiplication applies a mask to keep a region; division can correct nonuniform illumination or sensor gain, taking care of zero denominators.",
+      "Geometric operations: translation, rotation, scaling, mirroring, shearing. Forward mapping sends input coordinates to output positions; inverse mapping visits each output pixel and looks up its input coordinate, avoiding holes, then interpolates.",
+      "A 2-D affine transform is written as a 3×3 homogeneous matrix that unifies translation, scaling, rotation, and mirroring. Nonlinear geometric correction uses polynomials or projective (homography) transforms. After moving coordinates, interpolation assigns gray values."
+    ]
+  }
+]

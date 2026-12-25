@@ -1,0 +1,1401 @@
+[
+  {
+    "id": "01-01",
+    "chapter": "01",
+    "slug": "digital-image-and-digitization",
+    "title_zh": "数字图像与图像数字化",
+    "title_en": "Digital Image and Digitization",
+    "tags": [
+      "fundamentals",
+      "definition"
+    ],
+    "zh": [
+      "图像是二维函数 f(x, y)：x、y 是空间坐标，函数值表示该点的亮度、灰度或强度。计算机中的数字图像在空间和幅值上都离散。",
+      "数字化分两步：采样把连续空间离散成像素网格；量化把连续幅值离散成有限个灰度级。",
+      "采样不足会产生马赛克、锯齿、摩尔纹等混叠现象；量化不足会使平滑渐变出现假轮廓（色阶断层）。",
+      "像素是数字图像的基本单元，其幅值位数称为位深度（bit depth），b 位可表示 L = 2^b 个灰度级。"
+    ],
+    "en": [
+      "An image is a two-dimensional function f(x, y): x and y are spatial coordinates, and the function value is the brightness, gray level, or intensity at that point. A digital image is discrete in both space and amplitude.",
+      "Digitization has two steps: sampling discretizes the spatial domain into a pixel grid; quantization discretizes the continuous amplitude into a finite set of gray levels.",
+      "Insufficient sampling causes aliasing such as blockiness, jagged edges, and moiré patterns; insufficient quantization produces false contours (banding) in smooth gradients.",
+      "A pixel is the basic unit of a digital image. Its amplitude precision is called bit depth; b bits give L = 2^b gray levels."
+    ],
+    "formula": "f(x, y) is sampled on a grid, and its amplitude is quantized; L = 2^b"
+  },
+  {
+    "id": "01-02",
+    "chapter": "01",
+    "slug": "image-types-and-storage-formats",
+    "title_zh": "数字图像的类型与存储格式",
+    "title_en": "Digital Image Types and Storage Formats",
+    "tags": [
+      "types",
+      "formats",
+      "bit-depth"
+    ],
+    "zh": [
+      "二值图像：每像素 1 位（0 或 1），用于前景/背景掩膜。灰度图像：每像素记录亮度，常用 8 位、256 级。",
+      "RGB 真彩色图像：每像素有 R、G、B 三个分量，各 8 位时共 24 位，可表示 2^24 种颜色。索引图像：像素存的是调色板索引，显示时查到对应颜色。",
+      "常见格式：BMP 结构简单、通常不压缩；JPEG 有损压缩（DCT + 量化），压缩率高但反复编辑会累积失真；PNG 无损压缩，适合保存线条图和掩膜；TIFF 灵活，可按需要采用无损或有损方案。",
+      "位深度决定幅值量化精度；增加位深不能恢复采样阶段已经丢失的空间细节。"
+    ],
+    "en": [
+      "A binary image uses one bit per pixel (0 or 1), typically as a foreground/background mask. A grayscale image stores brightness per pixel, commonly with 8 bits and 256 levels.",
+      "An RGB true-color image stores three R, G, and B components per pixel; at 8 bits each this is 24 bits, giving 2^24 possible colors. An indexed image stores palette indices that map to a color table at display time.",
+      "Common formats: BMP is simple and usually uncompressed; JPEG uses lossy DCT-plus-quantization compression and can accumulate artifacts after repeated edits; PNG is lossless, good for line art and masks; TIFF is flexible and can be lossless or lossy.",
+      "Bit depth controls amplitude precision. Increasing bit depth cannot restore spatial detail already lost during sampling."
+    ],
+    "formula": "Gray levels: L = 2^b; RGB with 8 bits per channel: 24 bits/pixel"
+  },
+  {
+    "id": "01-03",
+    "chapter": "01",
+    "slug": "processing-analysis-understanding",
+    "title_zh": "图像处理、图像分析与图像理解",
+    "title_en": "Image Processing, Analysis, and Understanding",
+    "tags": [
+      "levels",
+      "framework"
+    ],
+    "zh": [
+      "图像处理（低层）：输入图像、输出图像，例如增强、去噪、复原、压缩，重点在改善图像质量或便于后续处理。",
+      "图像分析（中层）：从图像得到数据或描述，例如分割、特征提取、测量、分类；输出通常是区域、特征向量或类别标签。",
+      "图像理解（高层）：在分析结果基础上解释图像内容，例如目标识别、场景解释、行为判断，涉及语义和推理。",
+      "三者是从像素到数据再到语义递进的关系：处理是基础，分析抽取可量化特征，理解利用特征作判断。"
+    ],
+    "en": [
+      "Image processing (low level): image in, image out—enhancement, denoising, restoration, compression. The goal is better image quality or preprocessing for later stages.",
+      "Image analysis (mid level): image in, data or descriptions out—segmentation, feature extraction, measurements, classification. The output is usually regions, feature vectors, or labels.",
+      "Image understanding (high level): interpreting image content from analysis results—object recognition, scene interpretation, behavior assessment—with semantics and reasoning involved.",
+      "The three levels progress from pixels to data to meaning: processing is the foundation, analysis extracts measurable features, and understanding uses features to make decisions."
+    ]
+  },
+  {
+    "id": "01-04",
+    "chapter": "01",
+    "slug": "applications-and-challenges",
+    "title_zh": "数字图像处理的应用与挑战",
+    "title_en": "Applications and Challenges of Digital Image Processing",
+    "tags": [
+      "applications",
+      "challenges"
+    ],
+    "zh": [
+      "典型应用：工业检测与机器视觉、医学影像、遥感测绘、军事侦察制导、农业监测与采摘、通信与多媒体等。",
+      "主要挑战：① 图像由三维世界投影到二维平面，会丢失大量信息（如深度）；② 图像和视频的数据量巨大，处理效率要求高；③ 成像、传输与数字化过程中不可避免存在噪声；④ 让机器真正理解图像语义仍是难点。",
+      "答题可用四句话概括：信息丢失、数据量大、噪声不可避免、语义理解难。"
+    ],
+    "en": [
+      "Typical applications include industrial inspection and machine vision, medical imaging, remote sensing and mapping, military reconnaissance and guidance, agricultural monitoring and harvesting, and communications and multimedia.",
+      "Major challenges: (1) projecting the 3-D world onto a 2-D plane loses information such as depth; (2) image and video data are huge, demanding efficient processing; (3) noise is unavoidable in acquisition, transmission, and digitization; (4) enabling machines to truly understand image semantics remains difficult.",
+      "A compact answer: information loss, huge data volume, unavoidable noise, and the difficulty of semantic understanding."
+    ]
+  },
+  {
+    "id": "02-01",
+    "chapter": "02",
+    "slug": "illumination-and-lighting",
+    "title_zh": "照明的作用与常见照明方式",
+    "title_en": "Illumination: Roles and Common Lighting Setups",
+    "tags": [
+      "illumination",
+      "acquisition"
+    ],
+    "zh": [
+      "照明的作用：提高目标与背景的对比度，突出被测特征；提供足够而均匀的亮度；抑制环境光、反光、阴影等干扰，使成像稳定；有时也用于缩短曝光时间。",
+      "按几何关系常见：前景光（从相机一侧照明，适合表面纹理和印字，但可能产生阴影或高光）；背光（从目标后面照明，得到高对比度剪影，适合尺寸、轮廓测量，表面细节少）；同轴光（方向与镜头光轴一致，适合高反光平面，平整处与缺陷处反射差异明显）。",
+      "评价光源主要看亮度、对比度贡献、均匀性、稳定性、寿命以及是否便于与相机配合；强反光表面可用漫射光、偏振或适当角度的暗场照明降低眩光。"
+    ],
+    "en": [
+      "Illumination increases the contrast between an object and its background so that the feature of interest stands out. It also provides sufficient, uniform brightness, suppresses ambient light, glare, and shadows to stabilize imaging, and can allow shorter exposures.",
+      "Common geometry: front lighting comes from the camera side, good for surface texture and printed marks but may create shadows or glare; back lighting makes a high-contrast silhouette for dimensional or contour measurement but hides surface detail; coaxial illumination is aligned with the optical axis and is suited to reflective flat surfaces because scratches or defects scatter or reflect light differently.",
+      "A light source is evaluated by brightness and contrast contribution, uniformity, stability, lifetime, and compatibility with the camera. For highly reflective parts, diffuse light, polarization, or an oblique dark-field arrangement can reduce glare."
+    ]
+  },
+  {
+    "id": "02-02",
+    "chapter": "02",
+    "slug": "thin-lens-equation-and-magnification",
+    "title_zh": "薄透镜成像公式与放大率",
+    "title_en": "Thin-Lens Equation and Magnification",
+    "tags": [
+      "optics",
+      "formula",
+      "calculation"
+    ],
+    "formula": "1/f = 1/u + 1/v;  m = v/u = h'/h;  m = f/(u − f);  f = m·u/(1 + m)",
+    "zh": [
+      "薄透镜成像公式：1/f = 1/u + 1/v。f 为焦距，u 为物距（物体到镜头光心距离），v 为像距（镜头到清晰像/传感器距离）。",
+      "横向放大率定义为像高与物高之比，也等于像距与物距之比：m = v/u = h′/h。工业成像中被测物通常较远，u 可近似为工作距离。",
+      "联立得常用工程式：f = m·u/(1 + m)，以及已知 f 和 u 时的 m = f/(u − f)（u > f 成实像）。",
+      "物距固定时，增大焦距 f 会使放大率 m 增大、同一靶面下视野变小；增大物距 u 则 m 减小、视野变大。"
+    ],
+    "en": [
+      "Thin-lens equation: 1/f = 1/u + 1/v, where f is the focal length, u the object distance (object to lens), and v the image distance (lens to a sharply focused image or sensor).",
+      "Transverse magnification is the ratio of image height to object height and also equals image distance over object distance: m = v/u = h′/h. In machine vision the object is usually far enough that u can be approximated by the working distance.",
+      "Eliminating v gives the practical design forms f = m·u/(1 + m), and for given f and u: m = f/(u − f) for a real image with u > f.",
+      "For fixed object distance, a longer focal length increases m and reduces the field of view on the same sensor. Increasing u reduces m and widens the field of view."
+    ]
+  },
+  {
+    "id": "02-03",
+    "chapter": "02",
+    "slug": "fov-working-distance-and-depth-of-field",
+    "title_zh": "视野、工作距离、景深与分辨率校核",
+    "title_en": "Field of View, Working Distance, Depth of Field, and Resolution Checks",
+    "tags": [
+      "optics",
+      "fov",
+      "depth-of-field",
+      "calculation"
+    ],
+    "formula": "FOV_w = sensor_w / m;  FOV_h = sensor_h / m;  pixel size (object side) = FOV / pixel count",
+    "zh": [
+      "视野 FOV 是相机一次成像能覆盖的物方范围：FOV_w = 靶面宽/m，FOV_h = 靶面高/m。工作距离 WD 一般指镜头前端到物体的距离，薄透镜模型里用 u ≈ WD（若忽略镜头主面位置）。",
+      "选镜头时必须保证横、纵视野都覆盖物体并留余量，即 m ≤ min(靶面宽/物宽, 靶面高/物高)。选定标准焦距后要反查实际 m、FOV 和像素分辨率，不能只算一个方向。",
+      "物方像素分辨率 = 该方向视野 ÷ 该方向像素数。要求能分辨的最小细节至少占一定像素数时，据此先算所需像素数，再选相机和镜头。",
+      "景深是物方仍能清晰成像的深度范围。通常：光圈越小（F 数越大）、焦距越短、拍摄距离越远，景深越大；反之越小。景深还应与工作距离、镜头接口、成像圈一起校核。"
+    ],
+    "en": [
+      "Field of view (FOV) is the object-space area imaged by the camera at once: FOV_w = sensor width / m and FOV_h = sensor height / m. Working distance (WD) is roughly the lens front to object distance; the thin-lens model uses u ≈ WD when principal-plane offsets are neglected.",
+      "The lens must cover the object in both directions with margin: m ≤ min(sensor width / object width, sensor height / object height). After choosing a standard focal length, back-calculate the real m, FOV, and object-space pixel spacing; do not check only one axis.",
+      "Object-space pixel size in a direction = FOV in that direction / number of pixels in that direction. If the smallest resolvable detail must cover a certain number of pixels, first estimate the required pixel count, then select camera and lens.",
+      "Depth of field is the object-space depth range that stays acceptably sharp. Generally a smaller aperture (larger f-number), shorter focal length, or greater shooting distance increases depth of field, and the reverse decreases it. Check depth of field together with working distance, mount, and image-circle coverage."
+    ]
+  },
+  {
+    "id": "02-04",
+    "chapter": "02",
+    "slug": "camera-parameters-and-sensor-types",
+    "title_zh": "相机的主要参数与选型因素",
+    "title_en": "Key Camera Parameters and Selection Factors",
+    "tags": [
+      "camera",
+      "resolution",
+      "ccd",
+      "cmos"
+    ],
+    "zh": [
+      "分辨率与靶面：分辨率决定可记录的细节，靶面尺寸和像元尺寸共同影响视场、灵敏度与噪声；分辨率越高，数据量越大、帧率与实时性越受限。",
+      "帧率：每秒采集帧数。拍运动物体要选足够高的帧率并控制曝光（可用频闪/短曝光），分辨率越高帧率通常越低。",
+      "颜色：不检查颜色差异时优先黑白相机，通常精度与细节更好、噪声更低；需要颜色判别时选彩色相机。",
+      "传感器：CCD 电荷转移读出，灵敏度、均匀性和噪声控制有优势；CMOS 集成度高、成本低、功耗低、读出速度快。选型要看具体器件而非只贴标签。",
+      "接口：USB 即插即用、性价比高、距离较短；GigE 适合远距离传输；CameraLink 带宽高、工业稳定性好但成本较高。"
+    ],
+    "en": [
+      "Resolution and sensor size: resolution determines recordable detail, while sensor format and pixel size affect field of view, sensitivity, and noise. Higher resolution means more data and usually lower frame rate and higher processing cost.",
+      "Frame rate: frames captured per second. For moving objects, choose a sufficiently high rate and control exposure with short exposure or strobe light; higher resolution normally lowers frame rate.",
+      "Color: choose a monochrome camera when color is not needed; it usually gives better precision, finer detail, and lower noise. Use color when color differences must be inspected.",
+      "Sensor: CCD transfers charge for readout and offers good sensitivity and uniformity; CMOS offers high integration, lower cost and power, and faster readout. Judge by the actual device specifications, not only by the label.",
+      "Interface: USB is plug-and-play, inexpensive, and short-range; GigE supports long cable runs; CameraLink provides high bandwidth and industrial robustness at higher cost."
+    ]
+  },
+  {
+    "id": "02-05",
+    "chapter": "02",
+    "slug": "camera-selection-workflow",
+    "title_zh": "相机与镜头的选型步骤（计算题模板）",
+    "title_en": "Camera-and-Lens Selection Workflow (Calculation Template)",
+    "tags": [
+      "design",
+      "calculation",
+      "camera",
+      "workflow"
+    ],
+    "formula": "N ≥ FOV / Δ (both axes);  m = f/(u − f);  FOV = sensor/m",
+    "zh": [
+      "① 明确需求：被测物尺寸/最小特征尺寸、检测精度、工作距离范围、视场余量、运动速度、颜色与接口要求。",
+      "② 先算分辨率：若允许物方像素间距为 Δ，则每个方向像素数至少 N_w ≥ 物宽/Δ、N_h ≥ 物高/Δ（或按最小特征占 2~3 像素留余量），据此选相机像素规模。",
+      "③ 选靶面与镜头：按 m ≤ min(靶面宽/物宽, 靶面高/物高) 控制放大率；由工作距离 u 与所需 m 求 f = m·u/(1+m)，再靠到标准焦距。",
+      "④ 反查校验：由实际 f 计算 m_实际 = f/(u−f)、实际两方向视野与物方像素间距，检查是否拍全且精度达标；再校核景深、镜头接口/成像圈、光源、帧率与预算。若只够一轴，需换更大靶面/更低放大率/更高分辨率。"
+    ],
+    "en": [
+      "(1) Define requirements: object size and smallest feature, required accuracy, working-distance range, field margin, speed, color, and interface.",
+      "(2) Estimate resolution first: if the allowed object-space pixel spacing is Δ, each axis needs N_w ≥ object width/Δ and N_h ≥ object height/Δ (or allow 2–3 pixels per critical feature). Choose the camera pixel count from this.",
+      "(3) Choose sensor and lens: keep m ≤ min(sensor width/object width, sensor height/object height). With working distance u and required m, compute f = m·u/(1+m), then round to a standard focal length.",
+      "(4) Back-check: using actual f, compute m = f/(u−f), actual FOV in both directions, and object-space pixel spacing. Confirm complete coverage and precision, then check depth of field, mount/image circle, illumination, frame rate, and budget. If one axis fails, use a larger sensor, lower magnification, or more pixels."
+    ]
+  },
+  {
+    "id": "03-01",
+    "chapter": "03",
+    "slug": "sampling-quantization-bit-depth",
+    "title_zh": "采样、量化与位深度",
+    "title_en": "Sampling, Quantization, and Bit Depth",
+    "tags": [
+      "digitization",
+      "resolution",
+      "bit-depth"
+    ],
+    "formula": "L = 2^b;  8-bit grayscale: L = 256",
+    "zh": [
+      "采样决定在空间上取多少个点（像素网格多密）；量化决定每个采样点的幅值用多少个离散等级表示。",
+      "空间分辨率不足：细节丢失、锯齿、摩尔纹/混叠；灰度（量化）分辨率不足：平滑区域出现阶梯状假轮廓。",
+      "位深度 b 位 → 灰度级 L = 2^b。8 位有 256 级，10 位有 1024 级，12 位有 4096 级；每增加 1 位，等级数翻倍。",
+      "采样与量化相互独立：提高位深度只能改善幅值精度，不能补回采样丢失的空间细节；反之亦然。"
+    ],
+    "en": [
+      "Sampling determines how many points are taken in space (how dense the pixel grid is). Quantization determines how many discrete levels represent the amplitude at each sample.",
+      "Insufficient spatial resolution loses detail and causes jagged edges, moiré patterns, or aliasing. Insufficient gray-level resolution causes stepped false contours in smooth regions.",
+      "Bit depth b gives L = 2^b gray levels: 8 bits → 256 levels, 10 bits → 1024, 12 bits → 4096. Each extra bit doubles the number of levels.",
+      "Sampling and quantization are independent: more bit depth improves amplitude precision only and cannot restore spatial detail lost by sampling, and vice versa."
+    ]
+  },
+  {
+    "id": "03-02",
+    "chapter": "03",
+    "slug": "pixel-adjacency-connectivity-and-boundaries",
+    "title_zh": "像素的邻域、邻接性与连通性",
+    "title_en": "Pixel Neighborhoods, Adjacency, Connectivity, and Boundaries",
+    "tags": [
+      "pixels",
+      "topology",
+      "definition"
+    ],
+    "formula": "N4(x,y) = {(x±1,y),(x,y±1)};  N8 = N4 ∪ ND",
+    "zh": [
+      "对像素 p=(x,y)：4 邻域 N4 是上下左右四个相邻像素；对角邻域 ND 是四个对角像素；8 邻域 N8 = N4 ∪ ND。",
+      "4 邻接：q ∈ N4(p)；8 邻接：q ∈ N8(p)。混合（m）邻接：q ∈ N4(p)，或 q ∈ ND(p) 且 N4(p) 与 N4(q) 的交集中没有取值为 V 的像素。",
+      "邻接是相对的（两像素间的关系）；连通需要存在一条由同值 V 像素组成的邻接路径。区域 R 是连通的前景集合，其边界是 R 中与背景相邻的像素集合。",
+      "m 邻接可消除 8 邻接带来的二义性（一条 8 邻接路径可能“穿过”另一条路径的角接触），常用于边界跟踪和连通域处理。"
+    ],
+    "en": [
+      "For a pixel p=(x,y), the 4-neighborhood N4 contains the up, down, left, and right pixels; the diagonal neighborhood ND contains the four diagonal pixels; the 8-neighborhood N8 = N4 ∪ ND.",
+      "Two pixels with values from V are 4-adjacent if q ∈ N4(p), 8-adjacent if q ∈ N8(p). Mixed (m-)adjacent if q ∈ N4(p), or q ∈ ND(p) and N4(p) ∩ N4(q) contains no pixel with value in V.",
+      "Adjacency relates a pair of pixels; connectivity means there exists a path of adjacent pixels of the same value V. A region is a connected foreground set; its boundary consists of region pixels adjacent to the background.",
+      "Mixed adjacency removes ambiguities of 8-connectivity, where two 8-connected paths can meet through a corner. It is useful for boundary tracking and connected-component processing."
+    ]
+  },
+  {
+    "id": "03-03",
+    "chapter": "03",
+    "slug": "distance-measures",
+    "title_zh": "常用的图像距离测度",
+    "title_en": "Common Distance Measures in Digital Images",
+    "tags": [
+      "distance",
+      "formula"
+    ],
+    "formula": "d_E = √((x−s)²+(y−t)²);  d_4 = |x−s|+|y−t|;  d_8 = max(|x−s|,|y−t|)",
+    "zh": [
+      "欧氏距离：d_E(p,q) = √((x−s)² + (y−t)²)，对应直线距离，旋转不变，但开方计算量较大。",
+      "城市街区距离（市政距离）：d_4 = |x−s| + |y−t|，等价于只能沿上下左右移动的路径长度。",
+      "棋盘距离：d_8 = max(|x−s|, |y−t|)，等价于允许沿 8 个方向走一步的距离。",
+      "同一组坐标差 dx=3, dy=4：欧氏距离 5，城市街区距离 7，棋盘距离 4。测地距离则沿目标内部路径计算，常用于细化/骨架分析。"
+    ],
+    "en": [
+      "Euclidean distance: d_E(p,q) = √((x−s)² + (y−t)²). It is the straight-line distance and is rotation-invariant, but the square root costs more computation.",
+      "City-block (Manhattan) distance: d_4 = |x−s| + |y−t|, equal to the path length if only horizontal/vertical moves are allowed.",
+      "Chessboard distance: d_8 = max(|x−s|, |y−t|), equal to the number of steps when moves in all eight directions are allowed.",
+      "For dx=3, dy=4: Euclidean = 5, city-block = 7, chessboard = 4. Geodesic distance measures the path length inside an object and is useful for skeleton analysis."
+    ]
+  },
+  {
+    "id": "03-04",
+    "chapter": "03",
+    "slug": "grayscale-histogram",
+    "title_zh": "灰度直方图：定义、性质与作用",
+    "title_en": "Grayscale Histogram: Definition, Properties, and Uses",
+    "tags": [
+      "histogram",
+      "statistics",
+      "definition"
+    ],
+    "formula": "p(r_k) = n_k / N,  Σ_k p(r_k) = 1",
+    "zh": [
+      "灰度直方图 h(r_k) = n_k：统计图像中灰度级 r_k 出现的像素个数 n_k；归一化直方图 p(r_k)=n_k/N，可看作灰度概率分布。",
+      "横轴是灰度级，纵轴是频数或频率。它反映整体灰度分布：峰的位置看亮度，分布宽度看对比度，双峰可用于分前景/背景。",
+      "性质：① 只反映灰度统计，不保留像素位置信息（多对一，直方图相同图像未必相同）；② 所有灰度频数之和为总像素数（归一化后为 1）；③ 不重叠区域的直方图具有可加性；④ 整幅图平移不会改变直方图。",
+      "用途：判断图像亮度范围与对比度、指导灰度变换/直方图均衡化、辅助选择阈值（双峰谷底、Otsu）、计算平均灰度和图像增强效果评价。"
+    ],
+    "en": [
+      "The grayscale histogram h(r_k)=n_k counts pixels with gray level r_k. A normalized histogram p(r_k)=n_k/N is an empirical gray-level probability distribution.",
+      "The horizontal axis is gray level and the vertical axis is count or relative frequency. It shows the overall gray distribution: peak location suggests brightness, spread suggests contrast, and two peaks can separate foreground from background.",
+      "Properties: (1) it contains counts only, no spatial information—many images can share one histogram; (2) counts sum to the number of pixels (normalized sum = 1); (3) histograms of disjoint regions add; (4) a pure translation of an image does not change its histogram.",
+      "Uses: assess brightness range and contrast, guide gray transformation or equalization, choose thresholds (bimodal valley, Otsu), compute mean intensity, and evaluate enhancement."
+    ]
+  },
+  {
+    "id": "03-05",
+    "chapter": "03",
+    "slug": "image-quality-assessment",
+    "title_zh": "图像质量评价：MSE、PSNR 与 SSIM",
+    "title_en": "Image Quality Assessment: MSE, PSNR, and SSIM",
+    "tags": [
+      "quality",
+      "mse",
+      "psnr",
+      "ssim",
+      "formula"
+    ],
+    "formula": "MSE = (1/MN)ΣΣ[I(x,y)−K(x,y)]²;  PSNR = 10·log10(MAX²/MSE)",
+    "zh": [
+      "评价分主观（人眼评分）与客观（用参考图或统计模型计算）两类。客观指标有全参考、半参考和无参考。",
+      "均方误差 MSE：对两图逐像素差的平方取平均。MSE 越小，两图越接近；PSNR 由 MSE 定义，单位 dB，越大越好。",
+      "峰值信噪比：PSNR = 10 log10(MAX²/MSE)（dB），MAX 为最大可能灰度值（8 位图常取 255）。同一峰值和参考图下，MSE 越小 PSNR 越高。",
+      "结构相似性 SSIM 从亮度、对比度、结构三方面比较，取值[-1,1] 或 [0,1]，越接近 1 越好；更接近人眼感受。MSE/PSNR 逐像素误差大，可能与人眼主观感受不一致。"
+    ],
+    "en": [
+      "Image quality is assessed subjectively (human scores) or objectively (reference-based or blind/statistical). Objective measures include full-reference, reduced-reference, and no-reference methods.",
+      "Mean squared error: average squared per-pixel difference between a test image and a reference. Smaller MSE means closer images. PSNR is defined from MSE in decibels; larger is better.",
+      "Peak signal-to-noise ratio: PSNR = 10 log10(MAX²/MSE) dB, where MAX is the maximum possible intensity (255 for 8-bit images). With the same peak and reference, lower MSE gives higher PSNR.",
+      "Structural similarity SSIM compares luminance, contrast, and structure; it lies in [−1,1] or [0,1] and is better when closer to 1. It better matches human perception, whereas MSE/PSNR measure pixel errors and may disagree with perceived quality."
+    ]
+  },
+  {
+    "id": "03-06",
+    "chapter": "03",
+    "slug": "point-algebraic-and-geometric-operations",
+    "title_zh": "图像的点运算、代数运算与几何运算",
+    "title_en": "Point, Algebraic, and Geometric Operations on Images",
+    "tags": [
+      "operations",
+      "arithmetic",
+      "geometry"
+    ],
+    "zh": [
+      "点运算：输出像素只由同一位置的输入像素决定，如灰度反转、阈值化、线性/非线性灰度映射（gamma、log），不改变空间位置关系。",
+      "代数运算（两幅同尺寸图像）：加法可用于多帧平均降噪（零均值噪声在相加时部分抵消）；减法用于运动检测/背景差分；乘法用掩膜保留感兴趣区域；除法可用于校正不均匀光照或传感器响应增益（要处理分母为零）。",
+      "几何运算：平移、旋转、缩放、镜像、剪切的坐标变换；正向映射把输入坐标送输出，逆向映射为每个输出像素回找输入坐标并插值，不会留下空像素。",
+      "二维仿射变换写成齐次坐标 3×3 矩阵，可统一平移、比例、旋转、镜像；非线性几何校正常用多项式或透视（单应）变换。坐标变换后必须用插值赋灰度值。"
+    ],
+    "en": [
+      "Point operations: the output at a pixel depends only on the input at the same pixel—negation, thresholding, linear/nonlinear gray mappings such as gamma or log. They do not move pixels.",
+      "Algebraic operations between same-size images: addition supports multi-frame averaging for noise reduction; subtraction detects changes or moving objects via background differencing; multiplication applies a mask to keep a region; division can correct nonuniform illumination or sensor gain, taking care of zero denominators.",
+      "Geometric operations: translation, rotation, scaling, mirroring, shearing. Forward mapping sends input coordinates to output positions; inverse mapping visits each output pixel and looks up its input coordinate, avoiding holes, then interpolates.",
+      "A 2-D affine transform is written as a 3×3 homogeneous matrix that unifies translation, scaling, rotation, and mirroring. Nonlinear geometric correction uses polynomials or projective (homography) transforms. After moving coordinates, interpolation assigns gray values."
+    ]
+  },
+  {
+    "id": "04-01",
+    "chapter": "04",
+    "slug": "linear-and-piecewise-linear-gray-transformation",
+    "title_zh": "灰度线性变换与分段线性变换",
+    "title_en": "Linear and Piecewise-Linear Gray-Level Transformations",
+    "tags": [
+      "gray-transform",
+      "contrast",
+      "formula"
+    ],
+    "formula": "s = a·r + b;  slope of a segment = (s_b − s_a)/(r_b − r_a)",
+    "zh": [
+      "灰度线性变换：s = a·r + b（r 为输入灰度，s 为输出）。|a|>1 时斜率变陡、对比度增大；0<a<1 时对比度减小；a<0 可做亮度反转。b 控制整体明暗，不改变线性段内的对比度。",
+      "局限：线性变换对所有灰度一视同仁。若直方图集中在较窄区间，可先把该区间拉伸到全范围；超出区间两端会被截断成纯黑或纯白，可能丢失细节。",
+      "分段线性变换：把灰度轴分成若干区间，每段用独立直线。转折点 (r_k, s_k) 的斜率 k_i=(s_i−s_{i−1})/(r_i−r_{i−1})；提高目标灰度段的斜率即可增强该段对比度，同时压缩其他段。",
+      "设计原则：折点应落在直方图的谷或关注目标的灰度范围；一般保持各段斜率非负（单调），避免灰度顺序翻转；公式比线性变换灵活，但折点需按任务选取。"
+    ],
+    "en": [
+      "Linear gray transformation: s = a·r + b, with input gray r and output gray s. |a|>1 steepens the mapping and increases contrast; 0<a<1 reduces contrast; a<0 reverses intensities. The offset b changes overall brightness but not contrast inside the unclipped range.",
+      "Limitation: one slope treats all gray levels equally. If the histogram lies in a narrow band, stretch that band to the full range; values beyond the chosen ends clip to black or white and lose detail.",
+      "Piecewise-linear transformation: partition the gray axis into intervals, each with its own line. For breakpoints (r_i, s_i), the slope is k_i=(s_i−s_{i−1})/(r_i−r_{i−1}). Increase the slope for the target gray band to enhance its contrast while compressing other bands.",
+      "Design rules: place breakpoints at histogram valleys or at the gray range of the object of interest; usually keep slopes nonnegative (monotonic) so gray ordering is preserved. This is more flexible than one line but needs task-dependent breakpoints."
+    ]
+  },
+  {
+    "id": "04-02",
+    "chapter": "04",
+    "slug": "nonlinear-transforms-and-histogram-equalization",
+    "title_zh": "对数变换、伽马变换与直方图均衡化",
+    "title_en": "Logarithmic, Gamma, and Histogram-Equalization Transforms",
+    "tags": [
+      "gray-transform",
+      "histogram",
+      "enhancement"
+    ],
+    "formula": "s = c·log(1+r);  s = c·r^γ;  s = T(r) = (L−1)·Σ_{j=0}^{r} p(r_j)",
+    "zh": [
+      "对数变换 s = c·log(1+r)（r 需非负）压缩高灰度、扩展低灰度，适合暗部细节增强（如傅里叶频谱显示）；缺点是亮部对比被压低。",
+      "伽马（幂律）变换 s = c·r^γ（常先归一化到 [0,1]）：γ<1 提亮暗部、扩展低灰度；γ>1 压暗暗部、扩展高灰度；γ=1 为恒等。显示器/相机的非线性常用伽马校正。",
+      "直方图均衡化：把输入直方图经累积分布函数变换 s=T(r)=(L−1)∫p_r(w)dw≈(L−1)Σp(r_j)，使输出灰度近似均匀分布。它自动、全局、无需参数，能拉开密集灰度级、提高整体对比度。",
+      "局限：可能把噪声一起放大、过度增强某些区域；离散灰度只能近似均匀，可能合并原有灰度级；对局部/不均匀光照与特定目标增强不如自适应、局部均衡或规定化。"
+    ],
+    "en": [
+      "Log transform s = c·log(1+r) (r nonnegative) compresses high gray levels and expands low ones, useful for dark-detail enhancement and displaying Fourier spectra; bright-region contrast is reduced.",
+      "Gamma (power-law) transform s = c·r^γ on normalized [0,1] values: γ<1 lifts shadows and expands low intensities; γ>1 darkens shadows and expands highlights; γ=1 is identity. Gamma correction compensates nonlinear display/camera response.",
+      "Histogram equalization applies the cumulative distribution: s=T(r)=(L−1)∫p_r(w)dw≈(L−1)Σ p(r_j). The output histogram is approximately uniform. It is automatic, global, parameter-free, and stretches dense gray ranges to improve overall contrast.",
+      "Limitations: noise can be amplified, some regions over-enhanced, discrete levels cannot be perfectly uniform and may merge; for local or nonuniform illumination and specific objects, adaptive/local equalization or histogram specification can be better."
+    ]
+  },
+  {
+    "id": "04-03",
+    "chapter": "04",
+    "slug": "geometric-transforms-and-interpolation",
+    "title_zh": "图像几何变换与灰度插值",
+    "title_en": "Geometric Transformations and Gray-Level Interpolation",
+    "tags": [
+      "geometry",
+      "interpolation",
+      "formula"
+    ],
+    "formula": "nearest: 1 point; bilinear: 4 neighbors; bicubic: 16 neighbors",
+    "zh": [
+      "基本几何变换：平移（每点加 tx,ty）、旋转（绕原点/指定中心旋转 θ）、比例缩放（x、y 各乘比例）、镜像（水平/垂直/对角翻转）、剪切。任意仿射变换可用齐次坐标矩阵统一表示，并可按顺序复合。",
+      "坐标变换后输出像素常落在非整数位置，需灰度插值。最近邻插值取最近的一个输入像素，最快、能保留原灰度、但产生锯齿/块状；双线性用周围 4 点按距离加权平均，较平滑但可能模糊边缘；双三次用周围 16 点三次多项式，更细腻但计算量最大。",
+      "工程实现用逆映射：遍历每个输出像素，反变换求输入坐标，再做插值，避免正向映射产生空洞。",
+      "任意角度旋转会影响图像质量：重采样会模糊或产生锯齿、画布不足会裁掉角部、多次旋转会累积误差。旋转 90°/180°/270°（镜像同理）可只重排像素、不插值；对分割标签图应使用最近邻，不能平均类别编号。"
+    ],
+    "en": [
+      "Basic geometric transforms: translation adds (tx,ty) to every point; rotation turns by θ about the origin or a given center; scaling multiplies x and y; mirroring flips horizontally, vertically, or diagonally; shearing slants axes. Affine transforms compose in homogeneous coordinates.",
+      "After coordinate transformation, output pixels often fall at noninteger positions and need gray-level interpolation. Nearest neighbor uses the single closest input pixel: fastest, preserves original values, but creates jaggies/blockiness. Bilinear interpolation weights four neighbors by distance: smoother but can blur edges. Bicubic uses 16 neighbors and cubic polynomials: sharper detail at the highest cost.",
+      "Implement inverse mapping: visit every output pixel, inverse-transform to input coordinates, and interpolate there. This avoids holes that forward mapping can leave.",
+      "Arbitrary-angle rotation can degrade quality: resampling blurs or aliases, a small canvas crops corners, repeated rotations accumulate error. Rotations by 90°/180°/270° and reflections can rearrange pixels without interpolation. For label images always use nearest neighbor, because averaging class numbers is meaningless."
+    ]
+  },
+  {
+    "id": "04-04",
+    "chapter": "04",
+    "slug": "spatial-filtering",
+    "title_zh": "空间滤波：卷积、平滑与锐化",
+    "title_en": "Spatial Filtering: Convolution, Smoothing, and Sharpening",
+    "tags": [
+      "filtering",
+      "convolution",
+      "median",
+      "sharpening"
+    ],
+    "formula": "g(x,y) = ΣΣ w(s,t)·f(x+s,y+t);  mean/Gaussian = low-pass;  Laplacian/unsharp = high-pass",
+    "zh": [
+      "模板（卷积核/邻域）在图像上滑动，把核系数与对应像素值逐项相乘再求和，结果赋给模板中心位置。用于卷积前需将核旋转 180°；相关与卷积在核对称时相同。核通常归一化，避免改变整体亮度。",
+      "平滑（低通）：均值滤波把邻域像素求平均，简单快速但会模糊边缘；高斯滤波按距离加权（越近权重越大），更符合噪声统计；平滑能降低随机噪声，但会损失细节与边缘。",
+      "中值滤波：非线性滤波，以窗口内像素的中值替代中心值；对椒盐噪声（脉冲噪声）非常有效，且比线性均值更能保留边缘，但计算量较大、对高斯噪声不如均值。",
+      "锐化（高通）：用梯度/拉普拉斯或非锐化掩模增强灰度突变与边缘，突出细节；但会放大噪声，常需先平滑；模板系数和为零时平坦区不变。滤波时还要注意边界填充（零、复制、反射）。"
+    ],
+    "en": [
+      "A mask/kernel slides over the image. Multiply its coefficients by the covered pixel values, sum them, and assign the result to the center pixel. True convolution rotates the kernel by 180°; correlation and convolution coincide for symmetric kernels. Kernels are usually normalized to preserve mean brightness.",
+      "Smoothing (low-pass): mean filtering averages the neighborhood—simple and fast but blurs edges. Gaussian filtering weights neighbors by distance, closer pixels more, and matches typical noise models. Smoothing reduces random noise at the cost of fine detail and edge sharpness.",
+      "Median filtering is nonlinear: replace the center by the median in a window. It is very effective against salt-and-pepper impulses and preserves edges better than a linear mean, but costs more computation and is less effective on Gaussian noise.",
+      "Sharpening (high-pass): gradient, Laplacian, or unsharp masking enhances gradients and edges to reveal detail, but amplifies noise, so smoothing is often applied first. A zero-sum kernel leaves flat regions unchanged. Mind boundary padding (zero, replicate, reflect)."
+    ]
+  },
+  {
+    "id": "04-05",
+    "chapter": "04",
+    "slug": "binary-morphology-erosion-and-dilation",
+    "title_zh": "二值形态学：腐蚀与膨胀",
+    "title_en": "Binary Morphology: Erosion and Dilation",
+    "tags": [
+      "morphology",
+      "erosion",
+      "dilation",
+      "calculation"
+    ],
+    "formula": "Erosion: A⊖B = {z | B_z ⊆ A};  Dilation: A⊕B = {z | (B̂)_z ∩ A ≠ ∅}",
+    "zh": [
+      "结构元素（SE）B 是一个定义了原点的小集合（常为 3×3 全 1、十字、矩形、圆盘等），在图像上滑动。约定白色/1 为前景。",
+      "腐蚀 A⊖B = {z | B 平移 z 后完全包含在 A 中}：把结构元素中心对准像素，当且仅当 B 的所有有效位置都落在前景 1 上，输出才为 1；否则为 0。效果：前景收缩、消除小的亮斑和细毛刺、断开细小连接。",
+      "膨胀 A⊕B = {z | B 关于原点反射后平移 z 与 A 有交集}：结构元素覆盖范围内只要碰到至少一个前景 1，输出即为 1；对对称 SE 不需考虑反射。效果：前景扩张、填充小孔和小凹槽、连接邻近目标。",
+      "计算要点：题目通常默认 SE 中心为原点、图外补 0；注意有些 SE 不对称，膨胀要用其反射。灰度形态学把“全 1/至少一个 1”换成取最小值/最大值：腐蚀取 SE 邻域最小灰度，膨胀取最大灰度。"
+    ],
+    "en": [
+      "A structuring element (SE) B is a small set with a defined origin—often a 3×3 all-ones square, a cross, a rectangle, or a disk—that slides over the image. Take white/1 as foreground.",
+      "Erosion A⊖B = {z | the translate B_z is entirely contained in A}. Align the SE origin with a pixel: the output is 1 only if every active SE position hits foreground 1; otherwise 0. Effects: shrink foreground, remove small bright specks and thin protrusions, break narrow bridges.",
+      "Dilation A⊕B = {z | the reflected SE shifted by z intersects A}. Output 1 if the SE footprint hits at least one foreground pixel; for symmetric SEs reflection is irrelevant. Effects: enlarge foreground, fill small holes and gaps, join nearby objects.",
+      "Calculation conventions: SE origin at its center by default and zero padding outside the image; for asymmetric SEs dilation must use the reflected SE. Grayscale morphology replaces all-ones/exists-one with min/max: erosion takes the local minimum over the SE, dilation the local maximum."
+    ]
+  },
+  {
+    "id": "04-06",
+    "chapter": "04",
+    "slug": "opening-closing-and-hit-or-miss",
+    "title_zh": "开运算、闭运算与击中—击不中变换",
+    "title_en": "Opening, Closing, and Hit-or-Miss Transform",
+    "tags": [
+      "morphology",
+      "opening",
+      "closing",
+      "calculation"
+    ],
+    "formula": "Opening: A∘B = (A⊖B)⊕B;  Closing: A•B = (A⊕B)⊖B",
+    "zh": [
+      "开运算 = 先腐蚀后膨胀：A∘B=(A⊖B)⊕B。它能去掉比 SE 小的前景亮斑、细小毛刺，断开细小连接，使轮廓更光滑，同时大体保持目标面积。",
+      "闭运算 = 先膨胀后腐蚀：A•B=(A⊕B)⊖B。它能填平小孔、小缺口和窄缝，连接相邻目标，使边界平滑，大体保持面积。",
+      "基本性质：开、闭都属于组合形态学运算；不是可逆运算；开运算具有反扩张性（结果⊆原图），闭运算具有扩张性（原图⊆结果）；开、闭均幂等（重复一次不再变化），并随原图递增。",
+      "选择：去外部小白点用开运算，填内部小黑孔用闭运算；SE 过大会删除真实小目标或把相邻物体粘连。击中—击不中变换用一对不相交 SE（前景 hit、背景 miss）精确检测特定形状的位置（如端点、角点），是细化/骨架化及形状匹配的基础。"
+    ],
+    "en": [
+      "Opening = erosion followed by dilation: A∘B=(A⊖B)⊕B. It removes foreground specks and thin protrusions smaller than the SE and breaks narrow bridges, smoothing contours while largely preserving area.",
+      "Closing = dilation followed by erosion: A•B=(A⊕B)⊖B. It fills small dark holes, notches, and narrow gaps, joins nearby objects, and smooths boundaries while largely preserving area.",
+      "Properties: opening and closing are compound morphological operations and not reversible. Opening is anti-extensive (result ⊆ original), closing is extensive (original ⊆ result); both are idempotent (repeating has no further effect) and increasing.",
+      "Use opening to remove small white dots outside objects and closing to fill small black holes inside them. Excessively large SEs can delete genuine small objects or merge neighboring objects. Hit-or-miss uses a pair of disjoint SEs (foreground hit, background miss) to locate a specific shape such as endpoints or corners; it underlies thinning/skeletonization and shape detection."
+    ]
+  },
+  {
+    "id": "05-01",
+    "chapter": "05",
+    "slug": "thresholding-bimodal-iterative-otsu",
+    "title_zh": "阈值分割：双峰法、迭代法与 Otsu",
+    "title_en": "Thresholding: Bimodal, Iterative, and Otsu Methods",
+    "tags": [
+      "segmentation",
+      "threshold",
+      "otsu",
+      "formula"
+    ],
+    "formula": "Otsu: choose T maximizing σ_B² = w₀·w₁·(μ₀−μ₁)²",
+    "zh": [
+      "阈值分割：按 `f(x,y) > T`（或 `< T`）把像素分前景/背景。全局阈值全图用一个 T；局部/自适应阈值随位置变化，适合光照不均。",
+      "双峰法：目标与背景灰度形成两个明显直方图峰，取两峰之间谷底作为阈值（近似时可取两峰均值）；两峰重叠或谷不明显时失效。",
+      "迭代选择阈值法：取最小、最大灰度的中点（或给定初值）为 T0；按 T 分两类求均值 μ1、μ2；令 T_new=(μ1+μ2)/2；重复直到 T 不再变化（或变化小于容差）。简单，但可能收敛到局部或受初值影响。",
+      "Otsu 最大类间方差法：对每个可能 T（0~L−1）把像素分为两类，计算两类占比 w0,w1 与均值 μ0,μ1；选使类间方差 σ_B²=w0·w1·(μ0−μ1)² 最大的 T。等价于最小化加权类内方差。自动、无需参数，但光照不均、类间大小悬殊或灰度重叠时会误分。"
+    ],
+    "en": [
+      "Thresholding assigns pixels to foreground/background by f(x,y) > T (or < T). A global threshold uses one T for the whole image; local/adaptive thresholds vary with position and are more robust to uneven illumination.",
+      "Bimodal method: when foreground and background form two clear histogram peaks, choose the valley between them (a simple approximation is the mean of peak positions). It fails when peaks overlap or no valley exists.",
+      "Iterative threshold selection: start from the midpoint of minimum and maximum gray (or a given initial T0); split pixels into two classes, compute their means μ1 and μ2, update T=(μ1+μ2)/2, and repeat until T stops changing (or change is below tolerance). Simple, but may depend on initialization.",
+      "Otsu chooses T maximizing between-class variance. For each T, split pixels into two classes with proportions w0,w1 and means μ0,μ1; select the T with maximum σ_B²=w0·w1·(μ0−μ1)², which is equivalent to minimizing weighted within-class variance. It is automatic but can fail under uneven illumination, very unequal class sizes, or overlapping gray distributions."
+    ]
+  },
+  {
+    "id": "05-02",
+    "chapter": "05",
+    "slug": "edge-detection-basics",
+    "title_zh": "边缘检测的基本概念与四步",
+    "title_en": "Edge Detection: Basic Concepts and Four Steps",
+    "tags": [
+      "segmentation",
+      "edges",
+      "derivative"
+    ],
+    "zh": [
+      "边缘是图像上灰度发生显著突变的位置（灰度剖面的一阶导数极值或二阶导数过零处）。边缘的幅值表示反差强弱，梯度方向给出边缘法线方向，边缘本身垂直于梯度。",
+      "边缘检测四步：①滤波（抑制噪声）；②增强（突出灰度显著变化）；③检测（用梯度幅值阈值或零交叉判定边缘点）；④定位（确定边缘精确位置/方向，必要时细化和连接）。",
+      "一阶微分（梯度）有方向，能同时给幅值和方向，但边缘较宽时定位不够精确；二阶微分（拉普拉斯）各向同性、对细线和孤立点敏感、定位更准，但对噪声更敏感，常需先平滑。",
+      "梯度向量：Gx=∂f/∂x，Gy=∂f/∂y；幅值常用 G=√(Gx²+Gy²) 或 |Gx|+|Gy| 近似；方向 θ=atan2(Gy,Gx)。只有幅值超过阈值的点才判为边缘。"
+    ],
+    "en": [
+      "An edge is a location with significant intensity change—a local extremum of the first derivative or a zero crossing of the second derivative along the intensity profile. Its strength is the contrast; the gradient direction is normal to the edge and gives edge orientation when rotated by 90°.",
+      "Four steps: (1) filtering to suppress noise; (2) enhancement to emphasize significant gray changes; (3) detection by thresholding gradient magnitude or finding zero crossings; (4) localization of exact position/orientation, with thinning and linking if needed.",
+      "First derivatives (gradients) are directional and give both magnitude and direction, but may localize wide edges poorly. Second-derivative Laplacian is isotropic, sensitive to fine lines and isolated points, and localizes more precisely, but is more noise-sensitive and often needs prior smoothing.",
+      "Gradient: Gx=∂f/∂x, Gy=∂f/∂y; magnitude G=√(Gx²+Gy²) or cheaper |Gx|+|Gy|; direction θ=atan2(Gy,Gx). Mark only pixels whose magnitude exceeds a threshold."
+    ]
+  },
+  {
+    "id": "05-03",
+    "chapter": "05",
+    "slug": "roberts-prewitt-sobel-laplacian",
+    "title_zh": "四种边缘算子：Roberts、Prewitt、Sobel、Laplacian",
+    "title_en": "Four Edge Operators: Roberts, Prewitt, Sobel, and Laplacian",
+    "tags": [
+      "edge",
+      "operator",
+      "calculation",
+      "formula"
+    ],
+    "formula": "Sobel Gx=[−1 0 1;−2 0 2;−1 0 1], Gy=[−1 −2 −1;0 0 0;1 2 1]; Laplacian H=[0 1 0;1 −4 1;0 1 0]",
+    "zh": [
+      "Roberts 算子：用 2×2 对角差分近似梯度。模板 G1=[[1,0],[0,−1]]，G2=[[0,1],[−1,0]]；响应 = |G1|+|G2| 或平方和开方。优点是模板小、计算快、定位较准；缺点是没有邻域平滑、对噪声敏感。",
+      "Prewitt 算子：3×3 等权平滑差分。Gx=[[−1,0,1],[−1,0,1],[−1,0,1]]，Gy=[[−1,−1,−1],[0,0,0],[1,1,1]]。对水平/垂直方向敏感，有平均作用、比 Roberts 抗噪；对对角边缘响应较弱。",
+      "Sobel 算子：把 Prewitt 的中间行/列权重改为 2：Gx=[[−1,0,1],[−2,0,2],[−1,0,1]]，Gy=[[−1,−2,−1],[0,0,0],[1,2,1]]。中心权重更大，平滑与差分兼顾，抗噪性和方向性比 Prewitt 好，是常用的梯度算子。",
+      "Laplacian 算子：二阶微分，四邻域模板 [[0,1,0],[1,−4,1],[0,1,0]]（或正中心+4版本）。无方向性、各向同性，对细线和孤立点敏感，定位准；但无方向信息、对噪声很敏感，通常先高斯平滑（LoG）并检测零交叉。",
+      "手算：模板通常不翻转（直接加权求和），输出像素取模板中心；只计算模板完整落在图内的内部像素；幅值取绝对值或平方和开方，符号只代表方向。"
+    ],
+    "en": [
+      "Roberts operator uses 2×2 diagonal differences: G1=[[1,0],[0,−1]], G2=[[0,1],[−1,0]]; response is |G1|+|G2| or Euclidean norm. It is small, fast, and localizes well, but has no neighborhood smoothing and is noise-sensitive.",
+      "Prewitt operator uses 3×3 equal-weight smoothing-differencing: Gx=[[−1,0,1],[−1,0,1],[−1,0,1]], Gy=[[−1,−1,−1],[0,0,0],[1,1,1]]. It responds to horizontal/vertical edges, averages noise somewhat (better than Roberts), but responds less to diagonal edges.",
+      "Sobel operator changes Prewitt's middle row/column weights to 2: Gx=[[−1,0,1],[−2,0,2],[−1,0,1]], Gy=[[−1,−2,−1],[0,0,0],[1,2,1]]. The stronger center weight balances smoothing and differencing, giving better noise robustness and directionality than Prewitt.",
+      "Laplacian is second-order: four-neighbor template [[0,1,0],[1,−4,1],[0,1,0]] (or its positive-center version). It is isotropic, sensitive to fine lines and isolated points, localizes well, but gives no direction and is very noise-sensitive. Usually smooth with a Gaussian first (LoG) and detect zero crossings.",
+      "Hand calculation: apply the mask by weighted summation at each interior pixel where it fits; magnitude uses absolute value or square root of sum of squares; sign only indicates direction."
+    ]
+  },
+  {
+    "id": "05-04",
+    "chapter": "05",
+    "slug": "log-and-canny",
+    "title_zh": "LoG 与 Canny 边缘检测",
+    "title_en": "LoG and Canny Edge Detection",
+    "tags": [
+      "edge",
+      "log",
+      "canny"
+    ],
+    "zh": [
+      "LoG（Laplacian of Gaussian）：先用高斯平滑 σ 抑制噪声，再取拉普拉斯二阶导数，最后检测零交叉点。噪声越强 σ 应越大；平滑越好但定位精度下降。它适合检测细线和斑点中心。",
+      "Canny 的四个步骤：① 高斯平滑；② 用一阶导数（Sobel）求梯度幅值和方向；③ 非极大值抑制（NMS）：沿梯度方向只保留局部最大，细化边缘；④ 双阈值 + 滞后连接：高阈值保强边，低阈值把与强边相连的弱边接入，减小断边和伪边。",
+      "Canny 的三条准则：低错误率（少漏检、少误检）、高定位精度、每个边缘点只响应一次（单响应）。",
+      "比较：Roberts/Prewitt/Sobel 是一阶梯度；Laplacian 是二阶无方向；LoG 是二阶先平滑；Canny 是基于梯度的多阶段最优综合。考题通常只要求会手算前四种模板，Canny/LoG 按简答准备。"
+    ],
+    "en": [
+      "LoG (Laplacian of Gaussian): smooth with a Gaussian of σ to suppress noise, apply the second-order Laplacian, then locate zero crossings. Larger σ for noisier images; more smoothing improves robustness but reduces localization accuracy. Useful for fine lines and blobs.",
+      "Canny's four steps: (1) Gaussian smoothing; (2) compute gradient magnitude and direction (e.g., Sobel); (3) non-maximum suppression keeps only local maxima along gradient direction to thin edges; (4) double thresholding with hysteresis: strong edges from the high threshold, weak edges kept only if connected to strong ones.",
+      "Canny's three criteria: low error rate (few missed and false edges), accurate localization, and one single response per edge.",
+      "Comparison: Roberts/Prewitt/Sobel are first-order gradient operators; Laplacian is isotropic second-order; LoG smooths before second differentiation; Canny is a multi-stage gradient method. Only the first four templates are hand-calculated here; treat LoG/Canny as short-answer knowledge."
+    ]
+  },
+  {
+    "id": "05-05",
+    "chapter": "05",
+    "slug": "hough-transform",
+    "title_zh": "Hough 变换检测直线",
+    "title_en": "Hough Transform for Line Detection",
+    "tags": [
+      "segmentation",
+      "hough",
+      "line-detection"
+    ],
+    "formula": "ρ = x·cosθ + y·sinθ",
+    "zh": [
+      "核心思想：点与线对偶。用参数方程 ρ=x cosθ+y sinθ 表示直线；图像空间的一点在参数空间中对应一条正弦曲线，同一条直线上的多个点在参数空间相交于同一 (ρ,θ)。",
+      "方法：先提取边缘点；对每个边缘点遍历 θ 求相应 ρ，在参数累加器 A[ρ,θ] 中投票加 1；累加器峰值对应的 (ρ,θ) 就是候选直线。",
+      "优点：对噪声和断点有很强容错性，边缘不连续仍可通过共线点累积成峰；可扩展到圆、椭圆（参数空间维数增加，计算量大）。",
+      "注意：ρ/θ 网格太粗定位差、同一直线票分散；太细计算量和内存大。只给一两个点无法确定唯一峰；多条直线共线/平行会产生多个峰，需要阈值和 NMS 等后处理。"
+    ],
+    "en": [
+      "Core idea: point–line duality. A line is ρ=x cosθ+y sinθ. A point in image space maps to a sinusoid in (ρ,θ) parameter space; several collinear image points map to sinusoids intersecting at one common (ρ,θ).",
+      "Algorithm: extract edge points; for each edge point and each θ, compute ρ and add one vote to accumulator A[ρ,θ]. Peaks in the accumulator give candidate line parameters.",
+      "Advantages: strong tolerance to noise and gaps—collinear points still accumulate at a common peak even if the line is broken. It extends to circles/ellipses, at the cost of more parameter dimensions.",
+      "Practical issues: too coarse a ρ/θ grid reduces localization/merges nearby lines; too fine a grid increases computation and memory. Multiple lines appear as multiple peaks; thresholding and non-maximum suppression are needed. (The original formula uses θ as normal direction and ρ as signed distance from the origin.)"
+    ]
+  },
+  {
+    "id": "05-06",
+    "chapter": "05",
+    "slug": "region-based-segmentation-and-watershed",
+    "title_zh": "区域分割与分水岭算法",
+    "title_en": "Region-Based Segmentation and Watershed",
+    "tags": [
+      "segmentation",
+      "region-growing",
+      "watershed"
+    ],
+    "zh": [
+      "区域生长：在目标内选一个或多个种子点，按相似性准则（灰度差、纹理、颜色距离等）把满足条件的邻域像素不断并入区域，直到没有像素满足为止。关键：种子点选取、生长准则/停止条件；对噪声敏感，可能欠分割或过分割。",
+      "区域分裂与合并：把图像不断四等分，直到每个子块内的灰度一致（不满足均匀性就分裂）；再合并相邻且满足相似性准则的子块。无需选种子点，但计算量大、边界可能不自然。",
+      "分水岭：把梯度图像看成地形高度，灰度低处是盆地，水从极小值上升；不同盆地水将汇合处建“坝”，坝即分界线。梯度图在物体边界处高、内部平坦处低，因此分水岭线沿边界；直接使用易过分割。",
+      "改进：先做平滑/滤波或形态学开闭降噪；用标记（marker）指定内部前景标记和背景标记；在梯度图上做标记分水岭（把非标记极小值抑制），可以得到较干净、黏连目标也能分开的分割。常见流程：距离变换 → 找前景标记 → 强制最小 → 分水岭。"
+    ],
+    "en": [
+      "Region growing: start from one or more seeds inside objects and repeatedly attach neighboring pixels satisfying a similarity criterion (intensity difference, color, texture) until no more pixels qualify. Key choices: seeds and stopping rule. Noise can cause under- or over-segmentation.",
+      "Split-and-merge: recursively split the image into quadrants while a region is not homogeneous; then merge adjacent regions satisfying a similarity predicate. No seeds are needed, but computation is higher and boundaries may be blocky.",
+      "Watershed: view a gradient image as terrain; low-gradient areas are catchment basins. Water rises from local minima; where basins meet, a dam is built—the watershed line. Since gradients are high at object boundaries and low inside, watershed lines tend to follow object boundaries. Direct use easily over-segments from noise.",
+      "Improvements: smooth/denoise first; use markers for foreground and background; marker-controlled watershed suppresses non-marker minima. Typical pipeline: distance transform → foreground markers → impose minima → watershed. Markers prevent over-segmentation and separate touching objects."
+    ]
+  },
+  {
+    "id": "06-01",
+    "chapter": "06",
+    "slug": "geometric-features-position-and-orientation",
+    "title_zh": "几何特征：质心、形心与最小二阶矩轴",
+    "title_en": "Geometric Features: Centroid, Center of Mass, and Axis of Least Second Moment",
+    "tags": [
+      "features",
+      "geometry",
+      "centroid",
+      "orientation"
+    ],
+    "formula": "x̄ = (1/N)Σx_i,  ȳ = (1/N)Σy_i;  θ minimizes E(θ)=Σ[−(x_i−x̄)sinθ+(y_i−ȳ)cosθ]²",
+    "zh": [
+      "质心/形心：对二值前景的 N 个像素等权平均，x̄=(1/N)Σx_i，ȳ=(1/N)Σy_i。二值图中“质心”（面积重心）与“形心”（几何中心）重合；彩色/灰度加权时二者可不同。",
+      "最小二阶矩轴：过质心作方向 θ 的直线，把所有前景点到该直线的垂直距离平方和（转动惯量）E(θ) 作为目标；使 E(θ) 最小的方向 θ 称为最小二阶矩轴，它沿目标延伸的主方向。",
+      "等价说法：该方向对应二阶中心矩矩阵的特征向量中，特征值较大的那个方向（像素沿此方向分散最大、到该轴的垂直散布最小）。细长目标的长轴、等效椭圆的长轴都由此确定。",
+      "用途：位置用质心表示、方向用最小二阶矩轴表示；可构造旋转不变特征。圆形目标的方向不唯一，长度和方向均需谨慎解释。"
+    ],
+    "en": [
+      "Centroid / center of mass: average the N foreground pixels with equal weight: x̄=(1/N)Σx_i, ȳ=(1/N)Σy_i. In a binary image the centroid (area-weighted center) and centroid “形心” (geometric center) coincide; for gray-weighted or color regions they may differ.",
+      "Axis of least second moment: draw a line through the centroid with angle θ and sum squared perpendicular distances of all foreground pixels to it. The θ minimizing this moment E(θ) is the axis of least second moment and follows the main elongation direction.",
+      "Equivalently it is the eigenvector of the second central-moment matrix with the larger eigenvalue: variance is greatest along this direction and perpendicular scatter is smallest. It defines the long axis of thin objects and of the equivalent ellipse.",
+      "Uses: centroid gives position; minimum second-moment axis gives orientation; both support rotation-invariant description. For a circular object the direction is not unique."
+    ]
+  },
+  {
+    "id": "06-02",
+    "chapter": "06",
+    "slug": "perimeter-area-shape-descriptors",
+    "title_zh": "周长、面积与常用形状描述子",
+    "title_en": "Perimeter, Area, and Common Shape Descriptors",
+    "tags": [
+      "features",
+      "geometry",
+      "shape"
+    ],
+    "formula": "circularity = 4πA/P²;  rectangularity = A/A_MBR;  eccentricity = √(1−b²/a²)",
+    "zh": [
+      "面积 A：前景像素个数（或按标定换算物理面积）；周长 P：边界长度，可用边界像素计数（4 邻接 P=Ne；8 邻接 P=Ne+√2·No）或链码计算，不同口径数值略有差异。",
+      "矩形度（矩形拟合因子）：A 与其最小外接矩形面积之比，或连通域面积/外接框面积（也称填充度 extent）；细长矩形的矩形度也可接近 1，不能单凭它判细长。",
+      "长宽比：外接矩形长边与短边之比（或宽高比 w/h），描述细长程度，对旋转敏感，需用旋转外接矩形/主轴方向。",
+      "圆形度：4πA/P²，圆为 1，形状越复杂、边界越曲折越小；正方形约 π/4≈0.785。偏心率：等效椭圆 e=√(1−b²/a²)，圆为 0，越细长越接近 1；也常用长短轴之比、主轴平方根比。",
+      "实心度 solidity = 面积/凸包面积，反映边界凹陷/凸起；还有细长比=长轴/短轴、方向、欧拉数等。选择特征要与任务相关：细长绝缘子适合长宽比/细长比/偏心率。"
+    ],
+    "en": [
+      "Area A is the number of foreground pixels (convert with calibration if physical units are needed). Perimeter P is boundary length: pixel counting gives P=Ne for 4-connected boundary and P=Ne+√2·No for 8-connected/chain-code length; definitions differ slightly.",
+      "Rectangularity (rectangle fit) is area divided by the minimum bounding rectangle area; a related extent/fill ratio divides area by the axis-aligned bounding-box area. A thin solid rectangle can still have rectangularity near 1, so it alone cannot tell whether an object is elongated.",
+      "Aspect ratio is long side divided by short side (or width/height) of the bounding rectangle. It measures elongation but is rotation-sensitive unless a minimum-area/rotated bounding box or principal-axis ratio is used.",
+      "Circularity = 4πA/P²: 1 for a circle and smaller for complex or rough boundaries; a square gives π/4≈0.785. Eccentricity of the equivalent ellipse e=√(1−b²/a²): 0 for a circle and approaching 1 for elongated shapes. Axis ratio b/a is also used.",
+      "Solidity = area / convex-hull area measures concavity. Other descriptors include elongation = major/minor axis, orientation, Euler number. Choose task-relevant features: elongated insulators favor aspect/elongation/eccentricity."
+    ]
+  },
+  {
+    "id": "06-03",
+    "chapter": "06",
+    "slug": "chain-code-boundary-description",
+    "title_zh": "链码与边界形状参数",
+    "title_en": "Chain Code and Boundary Shape Parameters",
+    "tags": [
+      "features",
+      "chain-code",
+      "boundary",
+      "formula"
+    ],
+    "formula": "8-direction chain code: P ≈ Ne + √2·No;  circularity = 4πA/P²",
+    "zh": [
+      "链码：从选定起点沿边界顺时针（或逆时针）移动，每走一步记录方向编号。4 方向链码用 0,1,2,3 四个方向；8 方向链码用 0~7 八个方向（水平/垂直步长 1，对角步长 √2）。",
+      "边界链码表示：起点坐标 + 方向串。为了旋转/尺度/起点无关，可做微分链码（相邻方向差）、归一化（循环移位使字典序最小）、重采样；起点不同码串不同但闭合形状相同。",
+      "由 8 方向链码算周长：p = Ne + √2·No，其中 Ne 是偶数步（水平/垂直）的步数，No 是奇数步（对角）的步数。注意链码周长对斜线近似偏长，导致圆形度可能高估。",
+      "由链码还可算面积（鞋带公式/多边形面积）、方向、凸包、矩形度和圆形度等。链码是边界描述符，适合压缩存储和形状匹配；对噪声/边界微小抖动敏感，通常先平滑边界。"
+    ],
+    "en": [
+      "Chain code: starting from a chosen boundary point and walking clockwise or counterclockwise, record the direction number of each unit step. A 4-direction code uses 0–3; an 8-direction code uses 0–7 with unit horizontal/vertical steps and diagonal steps of √2.",
+      "Boundary representation = starting point plus direction string. For rotation/scale/start-point invariance one can use differential chain code (direction differences), normalization (cyclic shift to lexicographically smallest), or resampling. Different starts give different strings for the same closed shape.",
+      "Perimeter from an 8-direction chain code: p = Ne + √2·No, where Ne counts even-direction (horizontal/vertical) steps and No counts odd diagonal steps. Diagonal length is approximated by √2, which tends to overestimate slanted boundaries and can inflate circularity.",
+      "Chain codes also allow area via the shoelace formula, direction, convex hull, rectangularity, circularity. They are compact boundary descriptors useful for shape matching, but sensitive to noise; smooth the boundary before coding if needed."
+    ]
+  },
+  {
+    "id": "06-04",
+    "chapter": "06",
+    "slug": "color-models-and-color-features",
+    "title_zh": "颜色模型与颜色特征",
+    "title_en": "Color Models and Color Features",
+    "tags": [
+      "features",
+      "color",
+      "rgb",
+      "hsi"
+    ],
+    "formula": "CMY: C=1−R, M=1−G, Y=1−B (on [0,1]);  I=(R+G+B)/3;  S=1−3·min(R,G,B)/(R+G+B)",
+    "zh": [
+      "RGB 加色模型：红、绿、蓝三基色相加，适用于显示器/相机；CMY 减色模型：青、品红、黄由白光减去相应基色，打印用，常加 K 黑；在[0,1] 上 C=1−R，M=1−G，Y=1−B。",
+      "HSI：色相 H（颜色种类/角度）、饱和度 S（纯度）、亮度 I（明暗）。它把亮度与色度分离，便于单独调整亮度/颜色；RGB→HSI：I=(R+G+B)/3，S=1−3 min(R,G,B)/(R+G+B)，H 由 RGB 关系求得。",
+      "颜色直方图：统计各颜色区间像素数，计算快、对轻微几何变化不敏感，但丢失空间位置；常分箱统计 HSV/HSI 或量化 RGB；高维易稀疏。",
+      "颜色矩：每通道的一阶矩（均值）、二阶中心矩（标准差）、三阶中心矩（偏度），通常共 9 个特征，紧凑但表达能力有限；颜色聚合向量 CCV：把每种颜色像素按连通区域大小分成聚合/非聚合像素对，能区分大块同色和零散斑点；颜色相关图统计不同距离的颜色对。"
+    ],
+    "en": [
+      "RGB is additive: red, green, and blue lights add, used by displays and cameras. CMY is subtractive: cyan, magenta, yellow subtract colors from white, used in printing, often with a black K channel. On [0,1], C=1−R, M=1−G, Y=1−B.",
+      "HSI separates hue H (color type/angle), saturation S (purity), and intensity I (brightness). This allows changing lightness or chroma purposefully. For RGB in [0,1]: I=(R+G+B)/3, S=1−3·min(R,G,B)/(R+G+B); H follows from the RGB geometry.",
+      "Color histogram counts pixels in color bins. It is fast and fairly insensitive to small geometric changes, but discards spatial location; HSV/HSI histograms or quantized RGB are common, yet high-dimensional histograms become sparse.",
+      "Color moments: mean, standard deviation, and third central moment (skewness) per channel—about 9 features, compact but limited. Color coherence vector (CCV) splits each color's pixels into coherent regions (large connected patches) and incoherent pixels, distinguishing big uniform areas from scattered noise. Color correlograms count color pairs at given distances."
+    ]
+  },
+  {
+    "id": "06-05",
+    "chapter": "06",
+    "slug": "texture-and-gray-level-co-occurrence-matrix",
+    "title_zh": "纹理特征与灰度共生矩阵",
+    "title_en": "Texture Features and Gray-Level Co-occurrence Matrix",
+    "tags": [
+      "features",
+      "texture",
+      "glcm",
+      "formula"
+    ],
+    "formula": "Contrast=Σ(i−j)²p_ij; Energy=Σp_ij²; Entropy=−Σp_ij·log p_ij; Homogeneity=Σ p_ij/(1+|i−j|)",
+    "zh": [
+      "纹理：像素灰度在空间上的排列规律，反映表面粗糙度、方向性、周期性等。常用统计、结构、频谱方法描述。",
+      "灰度共生矩阵 GLCM：给定方向 θ 和距离 d，统计图像中灰度 i 的像素与沿该方向相距 d 的灰度 j 像素成对出现的次数（或联合概率 P(i,j|d,θ)）。它是关于图像二阶统计量的矩阵，再从中提取标量纹理特征。",
+      "常用特征：反差/对比度 f=Σ(i−j)²P(i,j)（邻域灰度差异大→大）；能量/角二阶矩 ΣP²（概率集中→大）；熵 −ΣP log P（分布越无规→大）；均匀度/反差分矩 Σ P/(1+|i−j|)（灰度接近→大）；相关性衡量灰度线性相关；还有前三项及逆差矩等。",
+      "注意：P 要做归一化使和为 1；GLCM 随方向、距离、灰度级量化数而变，一般对多个方向和距离计算求平均得到旋转不变特征。灰度—梯度共生矩阵则在同一点联合统计灰度与梯度幅值，可区分灰度相似而纹理不同的区域。"
+    ],
+    "en": [
+      "Texture is the spatial arrangement of gray levels, reflecting roughness, directionality, and periodicity. It is described by statistical, structural, or spectral methods.",
+      "Gray-level co-occurrence matrix (GLCM): for a direction θ and offset distance d, count how often a pixel of gray i and a pixel of gray j at displacement d in that direction occur as a pair; normalize to P(i,j|d,θ). It captures second-order statistics, from which scalar texture features are extracted.",
+      "Common features: contrast Σ(i−j)²P(i,j) (large gray differences → large); energy/angular second moment ΣP² (concentrated probabilities → large); entropy −ΣP log P (random distribution → large); homogeneity ΣP/(1+|i−j|) (similar neighbors → large); correlation measures linear gray dependence. Other statistics also exist.",
+      "Normalize P to sum 1. The GLCM depends on direction, distance, and gray-level quantization; average over several directions/distances for rotation-robust features. The gray–gradient co-occurrence matrix jointly counts gray level and gradient magnitude at the same location, separating regions with similar mean gray but different texture."
+    ]
+  },
+  {
+    "id": "06-06",
+    "chapter": "06",
+    "slug": "pca-principal-component-analysis",
+    "title_zh": "主成分分析 PCA 与 KL 变换",
+    "title_en": "Principal Component Analysis (PCA) and the K-L Transform",
+    "tags": [
+      "features",
+      "pca",
+      "calculation",
+      "formula"
+    ],
+    "formula": "1) center X_c=X−mean; 2) C=(1/(N−1))X_cᵀX_c; 3) Cw=λw; 4) sort λ↓; 5) contribution=λ_i/Σλ; project Z=X_cW_k",
+    "zh": [
+      "PCA（主成分分析，又称 K-L 变换/霍特林变换）：通过正交线性变换把原来相关的 d 维特征变成互不相关的主成分，按方差从大到小排序。用少数主成分保留大部分方差，从而降维、去相关、抑制冗余和噪声。",
+      "计算步骤（样本按行，N 个样本、d 个特征）：① 对每一列去均值（中心化）得到 Xc；② 求协方差矩阵 C=(1/(N−1))XcᵀXc（也可用 1/N，按题目口径）；③ 求 C 的特征值 λ 和单位正交特征向量 w，按 λ 降序排列；④ 计算贡献率 λ_i/Σλ_j 和累计贡献率，取首次达到阈值（如 85%/90%/95%）的最小 k；⑤ 取前 k 个特征向量组成矩阵 W（d×k），投影 Z=Xc·W，得到 N×k 主成分得分。",
+      "几何解释：第一主成分是数据方差最大的方向，第二主成分与第一正交且方差次大，依此类推；PCA 在最小均方重建误差意义下是最优的线性降维。特征值之和=协方差矩阵的迹（总方差），可用于验算。",
+      "注意：PCA 是无监督的，不使用类别标签；方差最大的方向不一定最有利于分类（若判别信息在低方差方向，降维会损失它）。PCA 对量纲敏感，通常先标准化。若用于模式识别需要判别力，可考虑有监督的分离判据/LDA。"
+    ],
+    "en": [
+      "PCA (principal component analysis), also called the Karhunen–Loève (K-L) or Hotelling transform, applies an orthogonal linear transform that turns correlated features into uncorrelated principal components ordered by variance. Keeping a few components preserves most variance, reduces dimensionality, decorrelates features, and suppresses redundancy/noise.",
+      "Steps with samples as rows (N samples × d features): (1) subtract the mean of each column to obtain Xc; (2) covariance C=(1/(N−1))XcᵀXc (1/N is used in some conventions); (3) find eigenvalues λ and unit orthonormal eigenvectors w, sort λ descending; (4) compute contribution λ_i/Σλ_j and cumulative contribution, choose the smallest k reaching a threshold (e.g., 85%, 90%, 95%); (5) form W (d×k) from the first k eigenvectors and project Z=Xc·W to get N×k scores.",
+      "Geometry: the first PC is the direction of maximum data variance, the second is orthogonal to it with the next-largest variance, and so on. PCA is the optimal linear dimensionality reduction in the least-squares reconstruction sense. The sum of eigenvalues equals the trace of C (total variance), a useful check.",
+      "Caveats: PCA is unsupervised and ignores class labels; maximum-variance directions are not necessarily best for classification—discriminative information in low-variance directions may be lost. It is sensitive to units, so standardize; for classification, supervised separability criteria or LDA may help."
+    ]
+  },
+  {
+    "id": "06-07",
+    "chapter": "06",
+    "slug": "feature-selection-separability-criteria",
+    "title_zh": "基于分离判据的特征选择：PCA 与有监督判据的区别",
+    "title_en": "Feature Selection by Separability Criteria: PCA vs Supervised Criteria",
+    "tags": [
+      "features",
+      "selection",
+      "separability",
+      "pca"
+    ],
+    "formula": "J = tr(S_b) / tr(S_w); larger J = better separability; S_b = between-class scatter, S_w = within-class scatter",
+    "zh": [
+      "特征选择/提取目标：从原始特征中找出最有利于分类的一组特征或变换。好的特征应使同类样本尽量聚集（类内离散度 S_w 小）、不同类中心尽量分开（类间离散度 S_b 大）。",
+      "分离判据：类内散布矩阵 S_w 衡量样本围绕各自类均值的波动，类间散布矩阵 S_b 衡量各类均值围绕总均值的分散。常用 `J = tr(S_b)/tr(S_w)`（或 det 比）。J 越大，说明相对于类内波动，各类中心分得越开，特征的分离能力越强。",
+      "PCA 与分离判据的区别：PCA 不使用类别标签、按总体方差最大化来降维，适合压缩、去相关、去噪；分离判据使用类别标签，直接评价/选择对分类最有利的特征（有监督），适合模式识别。",
+      "二者可结合：先用 PCA 降维，再用分离判据选择子集；风险是 PCA 可能丢掉低方差但判别性强的方向。若发现 PCA 降维后分类变差，可改用 LDA（有监督投影）或基于判据的选择。"
+    ],
+    "en": [
+      "Goal of feature selection/extraction: find feature subsets or transforms most useful for classification. Good features make samples of the same class cluster (small within-class scatter S_w) and different class means far apart (large between-class scatter S_b).",
+      "Separability criterion: S_w measures spread of samples around their own class means; S_b measures spread of class means around the overall mean. A common score is J=tr(S_b)/tr(S_w) (or a determinant ratio). Larger J means class centers are better separated relative to within-class spread, so the feature set is more discriminative.",
+      "PCA vs separability: PCA ignores labels and maximizes total variance for compression, decorrelation, denoising. A separability criterion uses labels to evaluate/select features for classification (supervised), suited to pattern recognition.",
+      "They can be combined: PCA first, then separability-based selection. Risk: PCA may discard low-variance but highly discriminative directions. If classification degrades after PCA, use supervised LDA or criterion-based selection instead."
+    ]
+  },
+  {
+    "id": "07-01",
+    "chapter": "07",
+    "slug": "image-matching-and-template-matching",
+    "title_zh": "图像匹配的目的、类别与基本思想",
+    "title_en": "Image Matching: Purpose, Categories, and Basic Idea",
+    "tags": [
+      "matching",
+      "template-matching",
+      "overview"
+    ],
+    "zh": [
+      "图像匹配的目的：在两幅图像之间找出对应点、对应区域或共同景物；可确定目标位置、估计位移/几何变换，或在大搜索图中定位给定模板。应用包括工业定位、立体视觉、图像配准、拼接、运动跟踪。",
+      "按比对对象分三大类：①基于灰度相关——直接比较像素灰度；②基于变换域——比较傅里叶/相位等变换系数；③基于特征相关——先提取角点、边缘、SIFT/ORB 等特征，再比较描述子。",
+      "基于灰度相关的模板匹配：给定小模板 T 和搜索图 S，把模板在图上逐像素滑动，在每个位置计算一个相似度或误差测度；误差型取最小、相关型取最大，对应极值的位置即最佳匹配。",
+      "匹配一般流程：准备模板、确定搜索范围（可用金字塔/预测缩小搜索区）→ 逐个候选窗口计算匹配测度 → 取极值并定位 → 必要时做亚像素精化。基本滑窗法计算量约为候选位置数×模板像素数。"
+    ],
+    "en": [
+      "Purpose of image matching: find corresponding points, regions, or common objects between two images; determine target location, estimate displacement/geometric transformation, or locate a known template inside a larger search image. Applications: industrial localization, stereo vision, image registration, stitching, motion tracking.",
+      "Three categories by what is compared: gray-level correlation compares pixel intensities directly; transform-domain matching compares Fourier/phase or other coefficients; feature-based matching extracts corners, edges, SIFT/ORB features and compares descriptors.",
+      "Gray-level template matching: place a small template T on a search image S and slide it pixel by pixel. At each position compute an error or similarity measure; error is minimized or similarity maximized. The best position is the extremum.",
+      "Typical process: prepare the template and search region (possibly narrowed by a pyramid or prediction) → evaluate the measure for candidate windows → take the extremum and locate the match → optionally refine to subpixel. Brute-force cost is roughly number of windows × pixels per template."
+    ]
+  },
+  {
+    "id": "07-02",
+    "chapter": "07",
+    "slug": "gray-similarity-measures",
+    "title_zh": "灰度相关匹配测度：MAD、SAD、SSD、NCC",
+    "title_en": "Gray-Level Matching Measures: MAD, SAD, SSD, and NCC",
+    "tags": [
+      "matching",
+      "similarity",
+      "formula",
+      "calculation"
+    ],
+    "formula": "MAD=(1/MN)Σ|S−T|; SAD=Σ|S−T|; SSD=Σ(S−T)²; NCC=max of normalized correlation",
+    "zh": [
+      "MAD（平均绝对差）= (1/MN)Σ|S(x,y)−T(x,y)|；SAD（绝对差和）=Σ|S−T|。两者都取最小值。固定模板尺寸时 MAD 只是 SAD 除以常数 MN，候选窗口的排序完全相同。",
+      "SSD（误差平方和）=Σ(S−T)²，也取最小值；它对大的单点误差平方后惩罚更重，因此结果可能不同于 SAD。SAD、MAD 对整体亮度差敏感；NCC 归一化可抵消部分增益/亮度变化。",
+      "NCC（归一化互相关）：将窗口与模板的互相关除以各自能量/模长，得到归一化值（常见为去均值相关系数），越相似越接近 1，取最大值。归一化使它对整体比例增益不敏感；去均值版本还可抑制恒定亮度偏移，但分母为 0 的窗口要单独处理。",
+      "总结方向：MAD、SAD、SSD 取最小；NCC 取最大。SAD/MAD 是 L1 型、稳健但绝对值不光滑；SSD 是 L2 型，对离群大幅误差更重。它们都不具旋转、缩放不变性，仅在固定尺度和方向下比较有效。"
+    ],
+    "en": [
+      "MAD (mean absolute difference) = (1/MN)Σ|S−T|; SAD (sum of absolute differences) = Σ|S−T|. Both are minimized. With a fixed template size, MAD is SAD divided by constant MN, so candidate rankings are identical.",
+      "SSD (sum of squared differences) = Σ(S−T)², also minimized. Squaring penalizes large single-pixel errors strongly, so its ranking may differ from SAD. SAD/MAD are sensitive to global intensity shifts; NCC normalization reduces that sensitivity.",
+      "NCC (normalized cross-correlation): divide the window–template cross-correlation by their energies/norms to get a normalized score (often mean-subtracted correlation coefficient). More similar windows approach 1, so maximize it. Normalization makes it insensitive to a global gain; mean subtraction also handles constant brightness offset; guard zero denominator.",
+      "Summary: MAD, SAD, SSD are minimized; NCC is maximized. SAD/MAD are L1-like and robust but non-smooth; SSD is L2-like and punishes large errors more. None is invariant to rotation/scale; they work for fixed orientation and scale."
+    ]
+  },
+  {
+    "id": "07-03",
+    "chapter": "07",
+    "slug": "ssda-and-satd",
+    "title_zh": "快速匹配测度：SSDA 与 SATD",
+    "title_en": "Fast Matching Measures: SSDA and SATD",
+    "tags": [
+      "matching",
+      "ssda",
+      "satd",
+      "speed"
+    ],
+    "zh": [
+      "SSDA（序贯相似性检测算法）：对每个候选窗口，把模板与窗口的像素绝对差（常先去均值）逐点累加；在累加过程中若误差已超过预设阈值 T，立即停止并排除该窗口。只有误差始终很小的候选才会被完整算完。",
+      "SSDA 为什么快：大多数错误位置在累加前几个像素时就超过阈值，只计算了少数点；累计到阈值所需点数越多通常表示越相似。阈值 T 的大小影响速度与是否漏掉好候选；去均值后对亮度偏移更稳。",
+      "SATD（Sum of Absolute Transformed Differences）：先求窗口与模板的残差 e=S−T，对 e 做二维 Hadamard 变换 H，再对变换系数取绝对差之和：SATD=Σ|H(e)|（归一口径按题目），取最小值。它相当于在变换域度量残差，能用加减实现，适合硬件/快速编码。",
+      "区别：SAD 直接在灰度域对残差取绝对值求和；SATD 先 Hadamard 变换再取 L1，能量集中和去相关可能使其更贴合视觉误差；SSDA 与它们不是同一种“距离”，而是一种提前终止的加速策略。"
+    ],
+    "en": [
+      "SSDA (sequential similarity detection algorithm): for each candidate window, accumulate absolute template–window differences pixel by pixel (often after mean removal). If the running error exceeds a preset threshold T, stop immediately and reject the window. Only very similar candidates are fully evaluated.",
+      "Why fast: most wrong positions exceed T after only a few pixels. More accumulated points before reaching the threshold generally indicates a better candidate. Threshold choice trades speed against missing good candidates; mean removal increases robustness to brightness offset.",
+      "SATD (sum of absolute transformed differences): compute residual e=S−T, apply a 2-D Hadamard transform H, then sum absolute transformed coefficients: SATD=Σ|H(e)| (normalization per convention), minimized. It measures error in a transform domain, uses only additions/subtractions, and suits fast hardware/codec search.",
+      "Distinction: SAD sums absolute residuals in the intensity domain; SATD adds a Hadamard transform before the L1 sum, decorrelating and compacting residual energy. SSDA is not a new distance but an early-termination acceleration strategy."
+    ]
+  },
+  {
+    "id": "07-04",
+    "chapter": "07",
+    "slug": "transform-domain-and-phase-correlation",
+    "title_zh": "变换域模板匹配与相位相关",
+    "title_en": "Transform-Domain Template Matching and Phase Correlation",
+    "tags": [
+      "matching",
+      "fft",
+      "phase-correlation"
+    ],
+    "formula": "Cross-correlation via FFT: IFFT( F(S)·conj(F(T)) );  Phase correlation: IFFT( (F_S·conj(F_T))/|F_S·conj(F_T)| )",
+    "zh": [
+      "变换域匹配：把图像/模板变换到另一表示域，在变换域度量相似性或利用变换性质估计位移。频域中，空间域的卷积/互相关对应频域相乘，从而可用 FFT 快速计算所有平移位置的匹配。",
+      "FFT 互相关步骤：把搜索图和模板补零到相同尺寸（避免周期卷积回绕）→ 分别做 FFT → 搜索图频谱乘模板频谱的复共轭 → IFFT 得互相关图 → 在有效平移范围内找峰值，峰值位置对应模板位置（需注意坐标翻转/循环移位）。",
+      "相位相关：对互相关谱取相位，即除以模长（或加小量避免零除）得归一化交叉功率谱，再做 IFFT；理想整体平移时相关峰很尖锐，能估计平移且对光照亮度变化较稳健。峰值需做亚像素插值（如抛物线拟合）。",
+      "适用与局限：FFT/相位相关擅长两幅同尺寸图像的整体平移配准；旋转、尺度变化需先转换到对数极坐标或借助特征匹配。边界、填充、频谱泄漏会影响峰值；整幅图无重叠或非平移变换时不可靠。"
+    ],
+    "en": [
+      "Transform-domain matching maps images or templates into another domain to measure similarity or exploit transform properties. In frequency domain, convolution/cross-correlation becomes multiplication, so FFT computes match scores for all shifts efficiently.",
+      "FFT cross-correlation steps: zero-pad the search image and template to a common size (avoid circular wraparound) → FFT each → multiply the search spectrum by the complex conjugate of the template spectrum → inverse FFT to obtain the correlation map → find the peak in valid shift range and map to template position (mind coordinate reversal/wraparound).",
+      "Phase correlation: normalize the cross-power spectrum by its magnitude (add a small epsilon for zero division), then inverse FFT. For a pure translation the correlation peak is very sharp; it estimates global shift robustly under brightness changes. Subpixel accuracy comes from peak interpolation such as a parabola.",
+      "Scope and limits: FFT/phase correlation is best for global translation of same-size images. Rotation or scale requires log-polar mapping or feature-based matching. Borders, padding, and spectral leakage affect the peak; non-overlapping or non-translation scenes are unreliable."
+    ]
+  },
+  {
+    "id": "07-05",
+    "chapter": "07",
+    "slug": "sift",
+    "title_zh": "SIFT 算法：定义、作用与四步流程",
+    "title_en": "SIFT: Definition, Role, and Four-Step Pipeline",
+    "tags": [
+      "matching",
+      "sift",
+      "local-feature"
+    ],
+    "formula": "Descriptor: 4×4 spatial bins × 8 orientation bins = 128-D;  matching: Euclidean distance + ratio test",
+    "zh": [
+      "SIFT（Scale-Invariant Feature Transform，尺度不变特征变换）：检测并描述图像中的局部关键点，广泛应用于目标识别、图像配准、拼接和三维重建。其特点是对一定范围的尺度缩放、旋转、视角和亮度变化较稳健。",
+      "①尺度空间极值检测：对图像做多尺度高斯平滑，构建高斯差分金字塔（DoG ≈ LoG），在空间位置和尺度两个维度上寻找局部极大/极小作为候选关键点。",
+      "②关键点精定位：对候选点做子像素插值，剔除低对比度点（对噪声敏感）和边缘响应强的点（DoG 在边缘也有强响应但定位不稳），得到稳定关键点及尺度。",
+      "③方向赋值：在关键点邻域统计梯度方向直方图（按梯度幅值加权），取主峰为主方向（可保留多个≥80%主峰的次方向），使描述子对旋转不变。",
+      "④生成描述子：将邻域按主方向旋转对齐，分成 4×4 子区，每区统计 8 个方向的梯度直方图，得到 4×4×8=128 维浮点描述子；再归一化以抑制光照变化。匹配用欧氏距离（最近邻/次近邻比值<0.8），误配可用 RANSAC 剔除。"
+    ],
+    "en": [
+      "SIFT (Scale-Invariant Feature Transform) detects and describes local keypoints for object recognition, image registration, stitching, and 3-D reconstruction. It is robust over a range of scale, rotation, viewpoint, and illumination changes.",
+      "1) Scale-space extrema detection: smooth images at multiple scales, build a difference-of-Gaussians (DoG, approximating LoG) pyramid, and find local maxima/minima across both space and scale as candidate keypoints.",
+      "2) Keypoint localization: subpixel interpolation, rejection of low-contrast candidates (noise-sensitive) and strong edge responses (unstable along edges), yielding stable keypoints with assigned scales.",
+      "3) Orientation assignment: compute a gradient-orientation histogram in the keypoint neighborhood weighted by gradient magnitude; assign the dominant peak (and secondary peaks ≥80% of the maximum) as orientation(s), giving rotational invariance.",
+      "4) Descriptor: rotate the neighborhood to the assigned orientation, divide it into 4×4 blocks, and compute an 8-bin gradient histogram in each block → 4×4×8=128-D floating-point vector; normalize to reduce illumination effects. Match by Euclidean distance with nearest/next ratio below ~0.8; reject outliers with RANSAC."
+    ]
+  },
+  {
+    "id": "07-06",
+    "chapter": "07",
+    "slug": "orb-pipeline",
+    "title_zh": "ORB 算法：检测、描述、匹配全流程",
+    "title_en": "ORB: Complete Detection, Description, and Matching Pipeline",
+    "tags": [
+      "matching",
+      "orb",
+      "workflow",
+      "fast"
+    ],
+    "formula": "oFAST + rBRIEF → Hamming distance → RANSAC homography; θ = atan2(m01, m10)",
+    "zh": [
+      "ORB（Oriented FAST and Rotated BRIEF）＝ oFAST 关键点检测 + rBRIEF 二进制描述子，速度比 SIFT/SURF 快、存储小，适合实时场景。答题按流程写：",
+      "① oFAST 检测：在图像金字塔各层用 FAST 检测角点（圆形邻域内足够多灰度差超阈值的点）；按 Harris 响应/非极大值抑制保留稳定角点，并计算中心到灰度质心的方向 θ=atan2(m01,m10)，使特征具有旋转方向。",
+      "② rBRIEF 描述：在旋转对齐后的邻域内选若干像素点对，比较两点灰度大小生成 0/1 串；通过贪心选出低相关、高区分力的采样点对（rBRIEF），得到二进制描述子。",
+      "③ 匹配：两个二进制描述子用 Hamming 距离（异或后数1的个数）比较，取最近邻（常设比值/阈值）作为初匹配；汉明距离小也可能误配。",
+      "④ 几何验证：用 RANSAC 随机采样多对点估计单应矩阵 H，保留满足几何一致性的内点、剔除外点（局部外观相似但位置不满足同一变换的误配）；最后用 H 经 imwarp 配准/拼接。特点：速度快、二进制省内存、对旋转稳健，尺度适应性有限（依赖金字塔），大幅视角/模糊下不如 SIFT 稳定。"
+    ],
+    "en": [
+      "ORB (Oriented FAST and Rotated BRIEF) = oFAST keypoint detector + rBRIEF binary descriptor. It is faster and more compact than SIFT/SURF for real-time use. Present it as a pipeline:",
+      "1) oFAST detection: run FAST at layers of an image pyramid (corner where enough pixels in a circular neighborhood differ in intensity beyond a threshold). Retain stable corners by Harris response/non-maximum suppression, and compute orientation from intensity centroid to the center: θ=atan2(m01,m10).",
+      "2) rBRIEF description: on the rotation-aligned patch, compare selected pixel pairs and write a 0/1 bit per pair. Greedy selection of low-correlation, high-variance pairs gives rBRIEF binary descriptors.",
+      "3) Matching: compare binary descriptors by Hamming distance = number of differing bits after XOR; nearest neighbor with ratio/threshold. A small Hamming distance alone can still be a false match.",
+      "4) Geometric verification: RANSAC randomly samples point pairs, estimates homography H, keeps geometrically consistent inliers, rejects outliers whose local appearance looked similar. Warp/stitch with H. ORB is fast and memory-light with rotation robustness; scale robustness is limited (depends on pyramid), and it is less stable than SIFT for large viewpoint/blur changes."
+    ]
+  },
+  {
+    "id": "07-07",
+    "chapter": "07",
+    "slug": "sift-surf-orb-comparison",
+    "title_zh": "SIFT、SURF 与 ORB 三种局部特征对比",
+    "title_en": "Comparing SIFT, SURF, and ORB Local Features",
+    "tags": [
+      "matching",
+      "sift",
+      "surf",
+      "orb",
+      "comparison"
+    ],
+    "zh": [
+      "SIFT：128 维浮点梯度直方图描述子；尺度/旋转不变性较好、精度高；计算和存储开销最大，适合离线、精度优先的配准。",
+      "SURF：用积分图和平方滤波框近似 Hessian 检测尺度空间，用 Haar 小波响应构成 64（或 128）维浮点描述子；较快，精度与速度折中，但抗尺度/旋转仍较好。",
+      "ORB：金字塔 FAST 角点 + 灰度质心方向 + rBRIEF 二进制描述子；用 Hamming 距离匹配，最快、最省存储，但尺度与视角稳定性有限，适合实时/嵌入式。",
+      "对比维度可从：描述子维数与形式、匹配距离、尺度/旋转鲁棒性、速度/内存、适用场景来答。"
+    ],
+    "en": [
+      "SIFT: 128-D floating-point gradient-histogram descriptor; strong scale/rotation robustness and high accuracy; highest computation and storage cost, suited to offline accuracy-first registration.",
+      "SURF: uses integral images and box filters to approximate Hessian scales, and Haar-wavelet responses to form a 64(–128)-D floating descriptor; faster, a compromise between speed and accuracy with good robustness.",
+      "ORB: FAST corners over a pyramid, intensity-centroid orientation, rBRIEF binary descriptor, Hamming-distance matching. Fastest and most compact, with limited scale/viewpoint stability; suitable for real-time and embedded use.",
+      "Compare along: descriptor dimensionality/type, matching metric, scale/rotation robustness, speed/memory, and typical applications."
+    ]
+  },
+  {
+    "id": "08-01",
+    "chapter": "08",
+    "slug": "three-motion-analysis-frameworks",
+    "title_zh": "运动分析的三大方法：光流法、匹配法、变形模型",
+    "title_en": "Three Motion-Analysis Frameworks: Optical Flow, Matching, and Deformable Models",
+    "tags": [
+      "motion",
+      "overview",
+      "optical-flow",
+      "matching",
+      "deformable"
+    ],
+    "zh": [
+      "光流法：分析连续帧中像素表观亮度模式的运动，估计每个像素的瞬时速度矢量，得到稠密光流场；适合纹理丰富、帧间位移小、光照稳定、连续非刚性形变。",
+      "匹配法：在前后帧提取特征/骨架点并找对应关系，由位置差得到运动向量，输出稀疏运动场；适合纹理稀疏或帧间位移大的场景，计算量较小、对整体亮度变化较稳。",
+      "变形模型：用能量最小化驱动参数曲线/曲面自适应形变（如 Snake），输出模型参数随时间的演化；适合心脏、血管等非刚性物体轮廓跟踪，可结合时序继承。",
+      "光流场不是二维运动场：光流是表观亮度运动，还受光照和纹理影响；均匀自转球体、理发店旋转灯柱、光照变化都可出现光流≠真实运动的反例。"
+    ],
+    "en": [
+      "Optical flow estimates apparent motion of intensity patterns between consecutive frames as a dense velocity vector per pixel. It suits texture-rich scenes with small inter-frame displacement, stable illumination, and continuous nonrigid deformation.",
+      "Matching finds correspondences between features or skeleton points in consecutive frames and uses their position difference as motion vectors. Its output is sparse; it handles sparse texture or larger displacement with lower computation and more robustness to global brightness changes.",
+      "Deformable models evolve parametric curves/surfaces (e.g., Snake) by energy minimization; the output is model-parameter evolution over time. They suit nonrigid contours such as the heart or vessels and can exploit temporal inheritance.",
+      "Optical flow is not identical to the true 2-D motion field: it is apparent intensity motion affected by illumination and texture. A rotating uniform sphere, a revolving barber pole, or changing lighting can give flow that differs from true motion."
+    ]
+  },
+  {
+    "id": "08-02",
+    "chapter": "08",
+    "slug": "optical-flow-constraint-equation",
+    "title_zh": "光流法的核心假设与光流约束方程",
+    "title_en": "Optical Flow: Core Assumptions and Constraint Equation",
+    "tags": [
+      "motion",
+      "optical-flow",
+      "formula",
+      "derivation"
+    ],
+    "formula": "Brightness constancy + small motion ⇒ I_x·u + I_y·v + I_t = 0, with u=dx/dt, v=dy/dt",
+    "zh": [
+      "光流定义：通过分析连续图像帧中像素表观亮度模式的表观运动，估计像素瞬时速度矢量形成光流场，进而推断目标运动信息。",
+      "两个核心假设：①亮度恒定——同一物理点在不同帧的灰度不变；②小运动——相邻帧间位移足够小，可以用一阶泰勒展开近似。",
+      "推导：I(x,y,t)=I(x+dx,y+dy,t+dt)；一阶展开并利用亮度恒定得到 I_x·dx + I_y·dy + I_t·dt = 0，两边除以 dt 得光流约束方程 I_x u + I_y v + I_t = 0，其中 u=dx/dt、v=dy/dt。",
+      "该方程每个像素只有一个约束，却有两个未知速度分量（u,v），因此是欠定的；需引入全局或局部附加约束才能求解。"
+    ],
+    "en": [
+      "Optical flow estimates the apparent motion of intensity patterns across frames as an instantaneous velocity vector per pixel, forming a dense field from which object motion can be inferred.",
+      "Two key assumptions: (1) brightness constancy—the same physical point keeps its gray value between frames; (2) small motion—frame-to-frame displacement is small enough for a first-order Taylor approximation.",
+      "Derivation: I(x,y,t)=I(x+dx,y+dy,t+dt). First-order expansion plus brightness constancy gives I_x·dx + I_y·dy + I_t·dt = 0; divide by dt: I_x u + I_y v + I_t = 0, where u=dx/dt and v=dy/dt.",
+      "This is one equation per pixel with two unknown velocity components (u,v); it is underdetermined and needs additional global or local constraints."
+    ]
+  },
+  {
+    "id": "08-03",
+    "chapter": "08",
+    "slug": "aperture-problem-horn-schunck-lucas-kanade",
+    "title_zh": "孔径问题、Horn–Schunck 全局平滑与 Lucas–Kanade 局部约束",
+    "title_en": "Aperture Problem, Horn–Schunck Global Smoothness, and Lucas–Kanade Local Least Squares",
+    "tags": [
+      "motion",
+      "optical-flow",
+      "aperture-problem",
+      "hs",
+      "lk",
+      "formula"
+    ],
+    "formula": "Only normal component visible: V⊥ = −I_t / √(I_x²+I_y²);  LK: [u v]ᵀ = (Aᵀ A)⁻¹ Aᵀ b",
+    "zh": [
+      "孔径问题：局部窗口只看到一小段直边时，沿边缘方向的运动与切向速度不能区分，只能求出沿梯度（法向）的速度分量 V⊥ = −I_t / √(I_x²+I_y²)；这就是光流方程欠定的几何本质。",
+      "Horn–Schunck（全局平滑）：假设相邻像素运动相似，构造全局能量 E=∬[(I_x u+I_y v+I_t)² + α²(|∇u|²+|∇v|²)] dxdy，用变分法/迭代求使数据项与平滑项折中的稠密光流。α 越大越平滑，但边界处可能过平滑。",
+      "Lucas–Kanade（局部平滑）：假设一个小窗口内 u、v 常数，对窗口内每个像素写光流方程得超定方程组 A·[u,v]ᵀ = b；最小二乘解 (AᵀA)⁻¹Aᵀb，其中 AᵀA 是结构张量。",
+      "LK 可解条件：AᵀA 的两个特征值都大（角点/纹理丰富区）；一条边只有一个特征值大→孔径问题，平坦区两特征值都小→无解。大位移时线性近似失效，可用图像金字塔由粗到精或特征匹配。光流局限：对噪声/光照极敏感、大位移易失效、纯色无纹理区域无法计算。"
+    ],
+    "en": [
+      "Aperture problem: through a small window showing only a straight edge, motion along the edge is confusable with tangential velocity; only the normal-to-gradient component is observable: V⊥=−I_t/√(I_x²+I_y²). This is the geometric reason the flow equation is underdetermined.",
+      "Horn–Schunck (global smoothness): assume neighboring pixels move similarly and minimize E=∬[(I_x u+I_y v+I_t)² + α²(|∇u|²+|∇v|²)] dxdy by variational/iterative optimization to obtain dense flow. Larger α gives smoother flow but may oversmooth edges.",
+      "Lucas–Kanade (local smoothness): assume u,v are constant in a small window; each pixel gives an equation, forming an overdetermined linear system A·[u,v]ᵀ=b. The least-squares solution is [u,v]ᵀ=(AᵀA)⁻¹Aᵀb, with AᵀA a structure tensor.",
+      "LK is reliable when both eigenvalues of AᵀA are large (textured corner). On an edge only one eigenvalue is large—aperture ambiguity; in flat regions both are small—no solution. For large displacement, use a coarse-to-fine image pyramid or feature matching. Optical-flow limits: noise/illumination sensitivity, failure at large displacement, and no motion information in textureless regions."
+    ]
+  },
+  {
+    "id": "08-04",
+    "chapter": "08",
+    "slug": "matching-based-motion-analysis",
+    "title_zh": "基于匹配的运动分析：约束、代价函数与动态规划",
+    "title_en": "Matching-Based Motion Analysis: Constraints, Cost Function, and Dynamic Programming",
+    "tags": [
+      "motion",
+      "matching",
+      "constraints",
+      "dynamic-programming"
+    ],
+    "formula": "Cost = |Δd| + λ·|κ₂−κ₁| + η·|n−n_p|;  DP complexity O(MN)",
+    "zh": [
+      "核心思想：先把每帧中的特征点、骨架或轮廓点提取出来，再在前一帧与当前帧的点集之间找可靠对应，位置差即运动向量；结果稀疏但可处理大位移和纹理稀疏的造影/心脏场景。",
+      "三大物理约束：①存在性约束——可见点在另一帧一般应有对应（也允许漏检，不强制全匹配）；②单调性约束——沿有序曲线的对应顺序不能交叉颠倒；③位移约束——限制搜索范围/最大位移，避免把相距很远的点强行配错。",
+      "代价函数通常三项：|Δd| 运动向量/局部形变平滑项，λ|κ₂−κ₁| 局部曲率相似项（保持形状），η|n−n_p| 顺序/未匹配惩罚项（越界约束）；λ、η 是权重。循环边界使首尾相邻。",
+      "动态规划（DP）：把两帧点集排成 M×N 网格，三种转移：匹配当前点对（对角，累加代价）、跳过第一帧一个点（水平）、跳过第二帧一个点（竖直）；求起点到终点的最小代价路径并回溯得到对应，复杂度 O(MN)。优点：全局最优、能处理遮挡/漏检；缺点：依赖特征质量（骨架断裂/分叉/噪声一步错步步错）。同心圆实验合适，偏心大位移时固定权重会局部畸变，需自适应权重或分层匹配。"
+    ],
+    "en": [
+      "Idea: extract feature, skeleton, or contour points in each frame, then establish reliable correspondences between the previous and current point sets; the position difference is the motion vector. The field is sparse but can handle large displacement and texture-sparse angiograms or heart motion.",
+      "Three physical constraints: (1) existence—a visible point generally has a counterpart in the other frame, though misses are allowed; (2) monotonicity—correspondences along an ordered curve cannot cross or reverse order; (3) displacement—limit search range/maximum displacement to reject implausible matches.",
+      "Typical three-term cost: |Δd| penalizes non-smooth motion/deformation; λ|κ₂−κ₁| penalizes curvature differences to preserve local shape; η|n−n_p| is an order/unmatched penalty; λ,η weight the terms. With cyclic boundaries, the last and first points are neighbors.",
+      "Dynamic programming: arrange the two point sets as an M×N grid with three moves—match a pair (diagonal, add match cost), skip a point of the first frame (horizontal), skip a point of the second (vertical). Find and trace the minimum-cost path; complexity O(MN). Strength: global optimum and handles occlusion/missed points. Weakness: depends on feature quality—broken or false skeleton points propagate errors. Concentric-circle deformation works; eccentric large displacements can distort under fixed weights, needing adaptive weights or hierarchical matching."
+    ]
+  },
+  {
+    "id": "08-05",
+    "chapter": "08",
+    "slug": "optical-flow-vs-matching",
+    "title_zh": "光流法与匹配法的比较",
+    "title_en": "Optical Flow vs Feature Matching: A Comparison",
+    "tags": [
+      "motion",
+      "comparison",
+      "optical-flow",
+      "matching"
+    ],
+    "zh": [
+      "输出：光流法输出稠密、逐像素的速度场，可直接描述连续形变；匹配法输出稀疏特征运动向量，只给被匹配点的位移。",
+      "前提与鲁棒性：光流依赖亮度恒定、小运动、空间平滑，对噪声、光照变化和大位移敏感；匹配法依赖可重复检测的稳定特征和正确约束，对整体亮度变化更稳健、能跨越大位移，但特征断裂/分叉/误检会直接传递。",
+      "计算量：光流要逐像素迭代并计算梯度，计算量大；匹配法只对特征点计算，相对较小，但搜索范围大时也会增加。",
+      "适用场景：光流适合纹理丰富、帧间小位移、连续非刚性形变的血管造影/自然视频；匹配法适合纹理稀疏或大位移的医学造影、心脏跳动、高速车辆、刚体跟踪。实际系统可结合：先用匹配得到稀疏可靠向量作为种子，再约束光流得到稠密场。"
+    ],
+    "en": [
+      "Output: optical flow yields a dense per-pixel velocity field that directly describes continuous deformation; matching yields sparse feature motion vectors only for matched points.",
+      "Assumptions and robustness: flow relies on brightness constancy, small motion, and spatial smoothness; it is sensitive to noise, illumination changes, and large displacement. Matching relies on repeatable features and correct matching constraints; it tolerates global brightness changes and large displacement, but broken, false, or branching features propagate errors.",
+      "Computation: optical flow computes gradients and iterates at every pixel—expensive; matching only processes feature points, often cheaper, though a large search range increases cost.",
+      "Use cases: flow suits texture-rich, small-interframe-motion, continuous nonrigid deformation (angiography, natural video). Matching suits sparse texture or large displacement (contrast angiography, beating heart, fast vehicles, rigid tracking). Hybrid systems use reliable sparse matches as seeds to regularize dense flow."
+    ]
+  },
+  {
+    "id": "09-01",
+    "chapter": "09",
+    "slug": "deformable-models-overview",
+    "title_zh": "变形模型的基本思想、核心特点与关键问题",
+    "title_en": "Deformable Models: Basic Idea, Core Features, and Key Problems",
+    "tags": [
+      "deformable",
+      "snake",
+      "overview"
+    ],
+    "zh": [
+      "变形模型（Deformable Model）：一种基于能量最小化原理、能根据图像数据自适应形变的参数曲线、曲面或实体。形象理解为一根有弹性的橡皮筋或有张力的薄膜，在图像力作用下贴合目标边界。",
+      "四个核心特点：①多学科融合——几何学（拓扑/形状表示）、物理学（弹性形变）和近似理论结合；②内外力博弈——外部图像力把曲线拉向真实边缘，内部平滑约束防止过度拉伸和打结；③迭代演化——不断迭代优化使能量减小，总能量最小时曲线停在目标边界；④强交互性——可人工给初始轮廓或修正，帮助跳出错误局部极小。",
+      "两个绕不开的关键问题：①确定适当的初始轮廓位置（太远易收敛错边）；②选择合适的能量函数，即设计模型受什么样的“引力”（边缘、区域灰度、先验形状等）。",
+      "典型应用：医学图像中提取心脏、血管、脑皮层等边界或中心线；视频序列中用上一帧结果初始化下一帧跟踪非刚性运动。"
+    ],
+    "en": [
+      "A deformable model is a parametric curve, surface, or solid that adapts to image data by minimizing an energy. Intuitively it is an elastic rubber band or a stretched membrane pulled toward object boundaries by image forces.",
+      "Four core features: (1) multidisciplinary—geometry for shape/topology, physics for elastic deformation, approximation theory; (2) balance of internal and external forces—image forces attract the curve to real edges while smoothness prevents overstretch and self-crossing; (3) iterative evolution—energy is reduced until the minimum coincides with the boundary; (4) interactivity—a user can provide or correct the initial contour to escape local minima.",
+      "Two unavoidable problems: (1) choose a suitable initial contour position (too far may converge to a wrong edge); (2) design an energy function, i.e., what “forces” attract the model—edges, region intensity, shape priors, etc.",
+      "Typical uses: extracting boundaries or centerlines of heart, vessels, and cortex in medical images; tracking nonrigid motion in video by initializing each frame from the previous result."
+    ]
+  },
+  {
+    "id": "09-02",
+    "chapter": "09",
+    "slug": "snake-internal-and-external-energy",
+    "title_zh": "Snake 主动轮廓模型：内部能量与外部能量",
+    "title_en": "Snake Active Contour: Internal and External Energy",
+    "tags": [
+      "deformable",
+      "snake",
+      "formula",
+      "energy"
+    ],
+    "formula": "E = ∫[E_int(c(s)) + E_ext(c(s))] ds;  E_int = ½[α|c′|² + β|c″|²];  E_ext = E_image + E_con",
+    "zh": [
+      "Snake（主动轮廓模型）：用参数曲线 c(s)=(x(s),y(s)) 表示轮廓，在图像平面中像蛇一样滑动变形，使能量泛函 E=∫₀¹[E_int(c(s))+E_ext(c(s))]ds 最小。",
+      "内部能量 E_int = ½[α|c′(s)|² + β|c″(s)|²]：一阶导数项（α 弹性/张力）不希望曲线被拉长，倾向收缩并保持连续；二阶导数项（β 刚性/弯曲度）不希望曲线弯曲过度、防止打结，使曲线平滑。α、β 是权重。",
+      "外部能量 E_ext = E_image + E_con。E_image 由图像决定：提边缘常用负梯度平方或 −γ|∇I(x,y)|，因为边缘梯度大处能量低，像磁铁把曲线拉向边缘；E_con 是人为约束/先验（如指定点、引导曲线）。",
+      "提取血管中心线而不是边缘时，外部能量必须加灰度项，如 E_ext = λ·I(x,y) + γ|∇I(x,y)|（符号按目标明暗）：因为血管内造影剂高亮，灰度项把曲线引到管腔灰度极值（中心），单靠梯度只能停在边缘。",
+      "Snake 局限：对初始轮廓敏感、易陷入局部极小；单条曲线不能处理拓扑变化（血管分叉/新孔洞）；α/β 太大或太小会过平滑或打结；对噪声、弱边缘需调整权重或先平滑。"
+    ],
+    "en": [
+      "A Snake is an active parametric contour c(s)=(x(s),y(s)) that slides and bends in the image plane to minimize the energy functional E=∫₀¹[E_int(c(s))+E_ext(c(s))]ds.",
+      "Internal energy E_int=½[α|c′(s)|²+β|c″(s)|²]. The first-derivative term α is elasticity/tension: it resists stretching and encourages shrinkage/continuity. The second-derivative term β is rigidity/bending: it resists sharp curvature, prevents kinking, and keeps the curve smooth. α and β are weights.",
+      "External energy E_ext=E_image+E_con. E_image comes from the image: for edges, use negative gradient magnitude or −γ|∇I(x,y)|, so energy is low at strong edges and attracts the snake. E_con embeds user constraints or priors such as guide points.",
+      "To extract a vessel centerline rather than edges, add an intensity term: e.g. E_ext=λ·I(x,y)+γ|∇I(x,y)| with signs depending on polarity. Contrast agent makes the vessel bright, so the intensity term pulls the contour to the lumen center (intensity extremum), while gradient alone stops at borders.",
+      "Limits: sensitivity to initialization and local minima; a single contour cannot change topology (vascular branching or new holes); α/β imbalance causes oversmoothing or knotting; weak edges/noise require weight tuning or prior smoothing."
+    ]
+  },
+  {
+    "id": "09-03",
+    "chapter": "09",
+    "slug": "snake-optimization-and-temporal-tracking",
+    "title_zh": "Snake 的三种求解方法与视频追踪三步走",
+    "title_en": "Solving Snake: Three Optimization Methods and Three-Step Temporal Tracking",
+    "tags": [
+      "deformable",
+      "snake",
+      "optimization",
+      "tracking"
+    ],
+    "formula": "Variational Euler–Lagrange: α·c″ − β·c″″ − ∇E_ext = 0;  greedy local update over a small neighborhood",
+    "zh": [
+      "变分法：把能量泛函的极值转化为 Euler–Lagrange 偏微分方程（常见形式 αc″−βc″″−∇E_ext=0），离散后用迭代/有限差分求解。理论严谨，但计算复杂、易陷局部极小，对初值/数值稳定性要求高。",
+      "动态规划法：把轮廓离散为控制点，每个点在搜索窗内取候选位置，把弹性/刚性/外部能量转成局部代价，递推累计最小代价并回代。可保证全局最优，但运算量和存储随状态数、控制点数增长大。",
+      "贪婪算法：从当前点开始，在当前点的局部邻域（如3×3）中逐点寻优，使总能量下降；实现极简单、速度快、无需大量存储，虽不保证全局最优，但配合“时序继承”的接近初值效果好，工程常用。",
+      "视频追踪三步走：①初始设定——第一帧手动或自动给初始轮廓，不必很精确；②时序继承——把前一帧收敛后的 Snake 位置作为当前帧的初始轮廓（核心）；③局部迭代收敛——施加当前帧图像力，短时间迭代使曲线贴合新边界。因为相邻帧运动小，初值已很近，收敛快且不易陷局部极小。"
+    ],
+    "en": [
+      "Calculus of variations converts stationary energy into an Euler–Lagrange PDE (commonly αc″−βc″″−∇E_ext=0), solved by finite differences/iteration. It is rigorous but computationally complex and prone to local minima.",
+      "Dynamic programming discretizes the contour into control points; each point chooses candidates within a search window. Elastic, rigidity, and external energies become local costs, and cumulative minimum cost is propagated and backtracked. It can find the global optimum but memory/time grow with states and control points.",
+      "Greedy algorithms move each point in a small local neighborhood (e.g., 3×3) to lower total energy. Extremely simple, fast, and low-memory; not globally optimal, but effective when initialized near the target—which temporal inheritance provides—so it is widely used in practice.",
+      "Three-step video tracking: (1) Initialize a manual or automatic contour in the first frame—need not be precise. (2) Temporal inheritance—use the previous frame's converged Snake as the current frame's initial contour (the key). (3) Local iterative convergence—apply current-frame image forces and iterate briefly so the curve snaps to the new boundary. Small inter-frame motion makes the initialization close, giving fast convergence and reducing local-minimum traps."
+    ]
+  },
+  {
+    "id": "09-04",
+    "chapter": "09",
+    "slug": "superquadrics-esq-and-eof",
+    "title_zh": "三维变形曲面：超二次曲面 SQ、扩展 ESQ 与能量 EOF",
+    "title_en": "3-D Deformable Surfaces: Superquadrics (SQ), Extended SQ, and EOF",
+    "tags": [
+      "deformable",
+      "sq",
+      "esq",
+      "eof",
+      "3d"
+    ],
+    "formula": "SQ has 5 shape parameters: αx, αy, αz, ε1, ε2;  fitting error EOF = Σ[F(x_i,y_i,z_i) − 1]²",
+    "zh": [
+      "超二次曲面 SQ（Superquadric）：用少量参数描述三维闭合形状。基本参数共 5 个：三个尺度 αx,αy,αz 和两个形状参数 ε1,ε2（形状指数）。隐式方程 F(x,y,z)=1（基于幂函数/绝对值），参数可变即“变形”。",
+      "形状指数影响外形：ε=1 为椭球/球；ε→0 趋向方块；ε=0.5 为圆角过渡；ε 取 2、4 等形成八面体/星形等更尖锐或内凹的形状（具体对应看两个 ε 的组合）。",
+      "扩展超二次曲面 ESQ：把常量 ε1、ε2 换成随空间角度变化的函数（如含 arctan 的角度函数），打破 SQ 的固有对称性，从而能拟合心脏、脑皮层等不对称/局部变形的生物器官。",
+      "EOF（Energy of Fit）= Σ_i [F(x_i,y_i,z_i)−1]²：在目标表面取 N 个点，隐式方程 F=1 时误差为 0，优化形状参数使 EOF 最小即得到对目标的拟合。MRI 脑皮层可从粗到细扩张贴合沟回；心脏 CT/MR 序列可把上一帧曲面作为下一帧初值，逐帧继承跟踪收缩/舒张并量化体积、射血分数。局限：SQ/ESQ 是全局低维参数化模型，难以表示非常锐利的局部凹陷或分叉。"
+    ],
+    "en": [
+      "A superquadric (SQ) describes a closed 3-D shape with few parameters: three scales αx, αy, αz and two shape exponents ε1, ε2 (five total). Its implicit equation F(x,y,z)=1 uses powers/absolute values; changing parameters changes the shape.",
+      "Shape exponents control form: ε=1 gives an ellipsoid/sphere; ε→0 approaches a box; ε=0.5 gives rounded transitions; values 2 or 4 give octahedral or star-like sharper or pinched shapes depending on the ε pair.",
+      "Extended superquadrics (ESQ) replace constant ε1, ε2 by functions of spatial angle (with arctan terms), breaking the intrinsic symmetry of SQ to fit asymmetric or locally deformed organs such as the brain cortex or heart.",
+      "EOF (Energy of Fit) = Σ_i[F(x_i,y_i,z_i)−1]². Sample N points on the target surface; F=1 is zero error, so minimizing EOF over shape parameters fits the surface. MRI cortex can be recovered by coarse-to-fine expansion into sulci; cardiac CT/MR sequences can use the previous surface as the next initial shape (temporal inheritance) to track contraction/relaxation and quantify volume or ejection fraction. Limitation: SQ/ESQ are global low-dimensional models and may fail to represent very sharp local concavities or branching."
+    ]
+  },
+  {
+    "id": "10-01",
+    "chapter": "10",
+    "slug": "license-plate-seven-step-pipeline",
+    "title_zh": "车牌识别示例：七步总体流程",
+    "title_en": "License Plate Example: Seven-Step Overall Pipeline",
+    "tags": [
+      "license-plate",
+      "workflow",
+      "application"
+    ],
+    "zh": [
+      "车牌识别把第2–9章的图像采集、预处理、分割、特征提取、特征选择、匹配识别串成一个工程示例。七步主线：①图像获取 → ②图像预处理 → ③车牌定位 → ④字符分割 → ⑤特征提取与选择 → ⑥图像匹配/字符识别 → ⑦后处理与结果输出。",
+      "①图像获取：读入车牌照片/视频帧；统一尺寸（示例把最大边缩到约 400 像素，双三次插值），使形态学窗口和面积阈值不受原图分辨率影响，并降低计算量。",
+      "②预处理：彩色转灰度 → 灰度拉伸增强对比度 → 开运算差分等增强突变/暗细节 → 阈值二值化 → Canny 提取边缘 → 形态学闭/开操作连接字符、去噪、抑制车体背景。目的：让车牌区域成为显著、连通的候选块。",
+      "③车牌定位 → ④字符分割 → ⑤特征 → ⑥模板匹配 → ⑦后处理：后面各卡片展开。车牌示例同时是综合流程题的模板：每步答“做什么—用什么方法—为什么—对应哪章知识”。"
+    ],
+    "en": [
+      "The license-plate example links acquisition, preprocessing, segmentation, feature extraction/selection, and matching from Chapters 2–9 into one engineering pipeline. Seven steps: (1) image acquisition → (2) preprocessing → (3) plate localization → (4) character segmentation → (5) feature extraction and selection → (6) matching/character recognition → (7) post-processing and output.",
+      "(1) Acquisition: read a plate photo/video frame; normalize size (the example limits the longest side to about 400 pixels with bicubic interpolation) to reduce computation and keep morphology windows/area thresholds independent of original resolution.",
+      "(2) Preprocessing: RGB to gray → gray stretching for contrast → opening-based differencing to highlight abrupt details → binary thresholding → Canny edges → morphological closing/opening to connect characters, remove noise, and suppress car-body background. Goal: make the plate a salient connected candidate.",
+      "(3) Localization → (4) character segmentation → (5) features → (6) template matching → (7) post-processing are detailed in the following cards. This example is also a template for comprehensive workflow answers: for each step state what is done, the method, why, and the corresponding chapter."
+    ]
+  },
+  {
+    "id": "10-02",
+    "chapter": "10",
+    "slug": "plate-preprocessing-and-localization",
+    "title_zh": "车牌示例：预处理与车牌定位",
+    "title_en": "Plate Example: Preprocessing and License Plate Localization",
+    "tags": [
+      "license-plate",
+      "preprocessing",
+      "segmentation",
+      "morphology"
+    ],
+    "formula": "gray stretch: g = 255·(f−min)/(max−min);  region filter: area>1500, 2<w/h<6, fill>0.25 (example parameters at 400-px scale)",
+    "zh": [
+      "预处理流程：rgb2gray 得灰度；线性灰度拉伸到 [0,255] 增强对比度；用半径约 15 的圆形结构元素做开运算，与原图求绝对差，减弱大片相似背景、突出变化/细节；取中点阈值二值化，再用 Canny 提取边缘。",
+      "形态学处理的目的：车牌字符是横向排列的短竖直笔画，先用横向长条结构元素 [5,23] 做闭运算把字符横向连成一个整块，再用开运算去细小噪点；再用更窄的 [11,6] 开运算滤除面积较大的车体连通块，保留车牌候选。核的形状与尺寸要和车牌字符排列方向、目标尺度相匹配。",
+      "车牌定位：对候选二值图做连通域标记（regionprops）得到外接矩形 BoundingBox、面积 Area；按面积 >1500、宽高比 w/h 在 2～6、填充度 area/(w·h)>0.25 筛选出最可能的车牌候选（若都不满足，用最大连通域兜底）。",
+      "定位后再用外接框从**原彩色图像**裁剪车牌（imcrop），保留原始灰度/颜色信息，避免直接使用已被闭运算填平了字符间隙的掩膜。"
+    ],
+    "en": [
+      "Preprocessing: RGB→gray; linear gray stretch to [0,255] enhances contrast; opening with a disk of radius about 15 and absolute difference from the original highlights abrupt/detail changes and suppresses large uniform areas; midpoint threshold produces a binary image, then Canny gives edges.",
+      "Morphology: plate characters form a horizontal row of vertical strokes. A horizontal rectangle SE [5,23] closes gaps so characters merge into one block; opening removes small noise; a narrower SE [11,6] then removes larger car-body components. SE shape and size should match character layout and target scale.",
+      "Localization: compute connected components with regionprops (BoundingBox, Area). The example keeps candidates with area>1500, aspect ratio w/h between 2 and 6, and fill ratio area/(w·h)>0.25, choosing the largest valid one; if none passes, fall back to the largest component.",
+      "After localization, crop the plate from the original image (imcrop) using the bounding rectangle. This keeps original intensities and avoids using the closed mask in which character gaps were filled."
+    ]
+  },
+  {
+    "id": "10-03",
+    "chapter": "10",
+    "slug": "plate-character-segmentation",
+    "title_zh": "车牌示例：字符分割、投影与归一化",
+    "title_en": "Plate Example: Character Segmentation, Projection, and Normalization",
+    "tags": [
+      "license-plate",
+      "projection",
+      "segmentation",
+      "character"
+    ],
+    "formula": "Row projection: sum binary foreground along rows → find character band; column projection: find zero/nonzero runs → characters",
+    "zh": [
+      "裁剪后的车牌灰度图用 Otsu 重新二值化：Otsu 自动找阈值；用行投影（对每行求和）去掉上下车牌边框、铆钉等干扰，只保留字符所在的行区间。",
+      "去噪：对二值车牌做小核开运算（如矩形 [1,2]），去掉残留的孤立小点；再对每列求和得到列投影。",
+      "列扫描：记录“前一列为 0、当前列非 0”为字符起点，连续非零到“下一列为 0”为终点，得到初步字符区间；按宽度阈值过滤：太窄（示例 T=3）的是伪字符，过宽的可能是边框/粘连，剔除或再拆分。",
+      "修正与标准化：汉字左右结构可能被窄间隙拆成两个小段；若第一、二段间隙≤2 像素，可合并为第一个字符。每个字符裁剪后统一缩放到相同大小（示例 34×56），便于与模板同维比较。"
+    ],
+    "en": [
+      "Re-binarize the cropped grayscale plate with Otsu. Row projection (sum foreground pixels in each row) finds and removes the plate's top/bottom borders and rivets, keeping the band containing characters.",
+      "Denoise with a small opening kernel such as rectangle [1,2] to remove residual isolated dots; sum each column to get the column projection.",
+      "Column scanning: a transition from zero to nonzero marks a character start; continuing nonzero until zero marks its end. Filter intervals by width: too narrow (example T=3) is noise; too wide may be a border or merged symbols, so remove or split.",
+      "Refinement and normalization: left/right components of a Chinese character may be split by a narrow gap; if the gap between the first two runs is ≤2 pixels, merge them. Resize every character to a fixed size (example 34×56) for comparison with templates."
+    ]
+  },
+  {
+    "id": "10-04",
+    "chapter": "10",
+    "slug": "plate-features-and-recognition",
+    "title_zh": "车牌示例：字符特征与模板匹配识别",
+    "title_en": "Plate Example: Character Features and Template-Matching Recognition",
+    "tags": [
+      "license-plate",
+      "features",
+      "pca",
+      "matching",
+      "cosine"
+    ],
+    "formula": "Feature vector = 4 geometric + 8 horizontal projection + 8 vertical projection = 20-D;  similarity = cosine = (f·t)/(|f||t|)",
+    "zh": [
+      "字符预处理并标准化后提特征。示例共 20 维：4 维几何特征——面积、周长（bwperim）、高宽比（w/h）、填充度（面积/(h×w)）；16 维投影特征——水平投影 8 维 + 垂直投影 8 维（把每行/每列前景数压缩成一维向量）。",
+      "特征归一化：对 20 维向量做 L2 归一化 f/||f||，消除量纲和长度差异，使点积等于余弦相似度。",
+      "PCA：示例实现了用 PCA 保留约 95% 累计贡献率的主成分，用于去冗余/降维；但注意最终示例匹配实际用的是 20 维原始特征。若用 PCA 后的特征匹配，必须用同一均值/投影矩阵同时变换模板和待识别字符。",
+      "识别：将每个待识别字符的 20 维特征与模板库中每个字符模板的特征计算余弦相似度 `cosθ = f·t/(||f||·||t||)`，取相似度最大的模板标签作为识别结果；模板库通常包含数字 0–9、字母 A–Z 和汉字省份字符。匹配本质是最近邻模板匹配。"
+    ],
+    "en": [
+      "After normalization, extract features. The example uses 20-D: four geometric features—area, perimeter (bwperim), aspect ratio w/h, and fill ratio area/(h·w); and 16 projection features—8 horizontal + 8 vertical projection values (foreground counts along rows/columns compressed to a vector).",
+      "Normalize the 20-D feature to unit L2 norm f/||f||, removing magnitude/scale effects so the dot product equals cosine similarity.",
+      "PCA: the example includes PCA keeping about 95% cumulative energy for redundancy reduction; note that the final matching actually uses the raw 20-D features. If PCA is used for matching, transform templates and query characters with the same mean and projection matrix.",
+      "Recognition: compute cosine similarity cosθ=f·t/(||f||·||t||) between each query character and every template; choose the template with maximum similarity. The gallery normally contains digits 0–9, letters A–Z, and Chinese province characters. It is nearest-neighbor template matching."
+    ]
+  },
+  {
+    "id": "10-05",
+    "chapter": "10",
+    "slug": "plate-postprocessing-and-design-takeaways",
+    "title_zh": "车牌示例：后处理、异常兜底与设计要点",
+    "title_en": "Plate Example: Post-processing, Fallbacks, and Design Takeaways",
+    "tags": [
+      "license-plate",
+      "postprocessing",
+      "design"
+    ],
+    "zh": [
+      "后处理与输出：按车牌号长度和字符规则做基本校验（示例将结果截断到 7 位），空结果输出“无法识别”或异常兜底；可视化定位框、裁剪车牌、二值化去边图、分割出的字符和最终识别文本，便于调试和报告展示。",
+      "工程提升：视频序列可加入多帧投票、置信度阈值、人工复核；模板库为空时示例会生成占位模板以保证流程能跑通，真实系统需准备完整字符模板库。",
+      "设计要点：①先统一尺度再做形态学与面积阈值，否则不同分辨率下参数失效；②定位用原图裁剪，不能直接用被闭运算填充的掩膜分割字符；③特征提取方式必须对模板和待识别样本完全一致；④参数（面积阈值、结构元素尺寸、字符宽/高）与数据尺度相关，应可配置。",
+      "对应知识：采集/预处理→第2–4章（光照、灰度化、灰度拉伸、二值化、Canny、形态学开闭）；定位与分割→第7章（阈值、边缘、形态学、连通域、投影）；特征→第8章（几何、PCA、特征选择）；识别→第9章（模板匹配、相似度）。答题先写七步主线，再按题目追问展开某一步。"
+    ],
+    "en": [
+      "Post-processing: basic rule checks on plate length and characters (the example truncates to 7 characters), fallback output such as “unrecognized” for empty results. Visualize the bounding box, cropped plate, de-bordered binary image, segmented characters, and final text for debugging and reporting.",
+      "Engineering extensions: multi-frame voting, confidence thresholds, and human verification for video; if the template directory is empty, placeholder templates keep the demo running, but a real system needs a complete character gallery.",
+      "Design lessons: (1) normalize scale before morphology and area thresholds, otherwise parameters fail at other resolutions; (2) crop from the original image—do not segment characters from the closed mask where gaps were filled; (3) features for templates and queries must be extracted identically; (4) area thresholds, SE sizes, and character width/height are scale-dependent and should be configurable.",
+      "Mapped knowledge: acquisition/preprocessing → Chapters 2–4 (illumination, grayscale, stretching, binarization, Canny, morphology); localization/segmentation → Chapter 7 (threshold, edges, morphology, connected components, projection); features → Chapter 8 (geometry, PCA, selection); recognition → Chapter 9 (template matching, similarity). Answer with the seven-step line first, then expand the requested step."
+    ]
+  }
+]

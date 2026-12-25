@@ -1,0 +1,82 @@
+[
+  {
+    "id": "01-01",
+    "chapter": "01",
+    "slug": "digital-image-and-digitization",
+    "title_zh": "数字图像与图像数字化",
+    "title_en": "Digital Image and Digitization",
+    "tags": ["fundamentals", "definition"],
+    "zh": [
+      "图像是二维函数 f(x, y)：x、y 是空间坐标，函数值表示该点的亮度、灰度或强度。计算机中的数字图像在空间和幅值上都离散。",
+      "数字化分两步：采样把连续空间离散成像素网格；量化把连续幅值离散成有限个灰度级。",
+      "采样不足会产生马赛克、锯齿、摩尔纹等混叠现象；量化不足会使平滑渐变出现假轮廓（色阶断层）。",
+      "像素是数字图像的基本单元，其幅值位数称为位深度（bit depth），b 位可表示 L = 2^b 个灰度级。"
+    ],
+    "en": [
+      "An image is a two-dimensional function f(x, y): x and y are spatial coordinates, and the function value is the brightness, gray level, or intensity at that point. A digital image is discrete in both space and amplitude.",
+      "Digitization has two steps: sampling discretizes the spatial domain into a pixel grid; quantization discretizes the continuous amplitude into a finite set of gray levels.",
+      "Insufficient sampling causes aliasing such as blockiness, jagged edges, and moiré patterns; insufficient quantization produces false contours (banding) in smooth gradients.",
+      "A pixel is the basic unit of a digital image. Its amplitude precision is called bit depth; b bits give L = 2^b gray levels."
+    ],
+    "formula": "f(x, y) is sampled on a grid, and its amplitude is quantized; L = 2^b"
+  },
+  {
+    "id": "01-02",
+    "chapter": "01",
+    "slug": "image-types-and-storage-formats",
+    "title_zh": "数字图像的类型与存储格式",
+    "title_en": "Digital Image Types and Storage Formats",
+    "tags": ["types", "formats", "bit-depth"],
+    "zh": [
+      "二值图像：每像素 1 位（0 或 1），用于前景/背景掩膜。灰度图像：每像素记录亮度，常用 8 位、256 级。",
+      "RGB 真彩色图像：每像素有 R、G、B 三个分量，各 8 位时共 24 位，可表示 2^24 种颜色。索引图像：像素存的是调色板索引，显示时查到对应颜色。",
+      "常见格式：BMP 结构简单、通常不压缩；JPEG 有损压缩（DCT + 量化），压缩率高但反复编辑会累积失真；PNG 无损压缩，适合保存线条图和掩膜；TIFF 灵活，可按需要采用无损或有损方案。",
+      "位深度决定幅值量化精度；增加位深不能恢复采样阶段已经丢失的空间细节。"
+    ],
+    "en": [
+      "A binary image uses one bit per pixel (0 or 1), typically as a foreground/background mask. A grayscale image stores brightness per pixel, commonly with 8 bits and 256 levels.",
+      "An RGB true-color image stores three R, G, and B components per pixel; at 8 bits each this is 24 bits, giving 2^24 possible colors. An indexed image stores palette indices that map to a color table at display time.",
+      "Common formats: BMP is simple and usually uncompressed; JPEG uses lossy DCT-plus-quantization compression and can accumulate artifacts after repeated edits; PNG is lossless, good for line art and masks; TIFF is flexible and can be lossless or lossy.",
+      "Bit depth controls amplitude precision. Increasing bit depth cannot restore spatial detail already lost during sampling."
+    ],
+    "formula": "Gray levels: L = 2^b; RGB with 8 bits per channel: 24 bits/pixel"
+  },
+  {
+    "id": "01-03",
+    "chapter": "01",
+    "slug": "processing-analysis-understanding",
+    "title_zh": "图像处理、图像分析与图像理解",
+    "title_en": "Image Processing, Analysis, and Understanding",
+    "tags": ["levels", "framework"],
+    "zh": [
+      "图像处理（低层）：输入图像、输出图像，例如增强、去噪、复原、压缩，重点在改善图像质量或便于后续处理。",
+      "图像分析（中层）：从图像得到数据或描述，例如分割、特征提取、测量、分类；输出通常是区域、特征向量或类别标签。",
+      "图像理解（高层）：在分析结果基础上解释图像内容，例如目标识别、场景解释、行为判断，涉及语义和推理。",
+      "三者是从像素到数据再到语义递进的关系：处理是基础，分析抽取可量化特征，理解利用特征作判断。"
+    ],
+    "en": [
+      "Image processing (low level): image in, image out—enhancement, denoising, restoration, compression. The goal is better image quality or preprocessing for later stages.",
+      "Image analysis (mid level): image in, data or descriptions out—segmentation, feature extraction, measurements, classification. The output is usually regions, feature vectors, or labels.",
+      "Image understanding (high level): interpreting image content from analysis results—object recognition, scene interpretation, behavior assessment—with semantics and reasoning involved.",
+      "The three levels progress from pixels to data to meaning: processing is the foundation, analysis extracts measurable features, and understanding uses features to make decisions."
+    ]
+  },
+  {
+    "id": "01-04",
+    "chapter": "01",
+    "slug": "applications-and-challenges",
+    "title_zh": "数字图像处理的应用与挑战",
+    "title_en": "Applications and Challenges of Digital Image Processing",
+    "tags": ["applications", "challenges"],
+    "zh": [
+      "典型应用：工业检测与机器视觉、医学影像、遥感测绘、军事侦察制导、农业监测与采摘、通信与多媒体等。",
+      "主要挑战：① 图像由三维世界投影到二维平面，会丢失大量信息（如深度）；② 图像和视频的数据量巨大，处理效率要求高；③ 成像、传输与数字化过程中不可避免存在噪声；④ 让机器真正理解图像语义仍是难点。",
+      "答题可用四句话概括：信息丢失、数据量大、噪声不可避免、语义理解难。"
+    ],
+    "en": [
+      "Typical applications include industrial inspection and machine vision, medical imaging, remote sensing and mapping, military reconnaissance and guidance, agricultural monitoring and harvesting, and communications and multimedia.",
+      "Major challenges: (1) projecting the 3-D world onto a 2-D plane loses information such as depth; (2) image and video data are huge, demanding efficient processing; (3) noise is unavoidable in acquisition, transmission, and digitization; (4) enabling machines to truly understand image semantics remains difficult.",
+      "A compact answer: information loss, huge data volume, unavoidable noise, and the difficulty of semantic understanding."
+    ]
+  }
+]

@@ -1,0 +1,105 @@
+[
+  {
+    "id": "10-01",
+    "chapter": "10",
+    "slug": "license-plate-seven-step-pipeline",
+    "title_zh": "车牌识别示例：七步总体流程",
+    "title_en": "License Plate Example: Seven-Step Overall Pipeline",
+    "tags": ["license-plate", "workflow", "application"],
+    "zh": [
+      "车牌识别把第2–9章的图像采集、预处理、分割、特征提取、特征选择、匹配识别串成一个工程示例。七步主线：①图像获取 → ②图像预处理 → ③车牌定位 → ④字符分割 → ⑤特征提取与选择 → ⑥图像匹配/字符识别 → ⑦后处理与结果输出。",
+      "①图像获取：读入车牌照片/视频帧；统一尺寸（示例把最大边缩到约 400 像素，双三次插值），使形态学窗口和面积阈值不受原图分辨率影响，并降低计算量。",
+      "②预处理：彩色转灰度 → 灰度拉伸增强对比度 → 开运算差分等增强突变/暗细节 → 阈值二值化 → Canny 提取边缘 → 形态学闭/开操作连接字符、去噪、抑制车体背景。目的：让车牌区域成为显著、连通的候选块。",
+      "③车牌定位 → ④字符分割 → ⑤特征 → ⑥模板匹配 → ⑦后处理：后面各卡片展开。车牌示例同时是综合流程题的模板：每步答“做什么—用什么方法—为什么—对应哪章知识”。"
+    ],
+    "en": [
+      "The license-plate example links acquisition, preprocessing, segmentation, feature extraction/selection, and matching from Chapters 2–9 into one engineering pipeline. Seven steps: (1) image acquisition → (2) preprocessing → (3) plate localization → (4) character segmentation → (5) feature extraction and selection → (6) matching/character recognition → (7) post-processing and output.",
+      "(1) Acquisition: read a plate photo/video frame; normalize size (the example limits the longest side to about 400 pixels with bicubic interpolation) to reduce computation and keep morphology windows/area thresholds independent of original resolution.",
+      "(2) Preprocessing: RGB to gray → gray stretching for contrast → opening-based differencing to highlight abrupt details → binary thresholding → Canny edges → morphological closing/opening to connect characters, remove noise, and suppress car-body background. Goal: make the plate a salient connected candidate.",
+      "(3) Localization → (4) character segmentation → (5) features → (6) template matching → (7) post-processing are detailed in the following cards. This example is also a template for comprehensive workflow answers: for each step state what is done, the method, why, and the corresponding chapter."
+    ]
+  },
+  {
+    "id": "10-02",
+    "chapter": "10",
+    "slug": "plate-preprocessing-and-localization",
+    "title_zh": "车牌示例：预处理与车牌定位",
+    "title_en": "Plate Example: Preprocessing and License Plate Localization",
+    "tags": ["license-plate", "preprocessing", "segmentation", "morphology"],
+    "formula": "gray stretch: g = 255·(f−min)/(max−min);  region filter: area>1500, 2<w/h<6, fill>0.25 (example parameters at 400-px scale)",
+    "zh": [
+      "预处理流程：rgb2gray 得灰度；线性灰度拉伸到 [0,255] 增强对比度；用半径约 15 的圆形结构元素做开运算，与原图求绝对差，减弱大片相似背景、突出变化/细节；取中点阈值二值化，再用 Canny 提取边缘。",
+      "形态学处理的目的：车牌字符是横向排列的短竖直笔画，先用横向长条结构元素 [5,23] 做闭运算把字符横向连成一个整块，再用开运算去细小噪点；再用更窄的 [11,6] 开运算滤除面积较大的车体连通块，保留车牌候选。核的形状与尺寸要和车牌字符排列方向、目标尺度相匹配。",
+      "车牌定位：对候选二值图做连通域标记（regionprops）得到外接矩形 BoundingBox、面积 Area；按面积 >1500、宽高比 w/h 在 2～6、填充度 area/(w·h)>0.25 筛选出最可能的车牌候选（若都不满足，用最大连通域兜底）。",
+      "定位后再用外接框从**原彩色图像**裁剪车牌（imcrop），保留原始灰度/颜色信息，避免直接使用已被闭运算填平了字符间隙的掩膜。"
+    ],
+    "en": [
+      "Preprocessing: RGB→gray; linear gray stretch to [0,255] enhances contrast; opening with a disk of radius about 15 and absolute difference from the original highlights abrupt/detail changes and suppresses large uniform areas; midpoint threshold produces a binary image, then Canny gives edges.",
+      "Morphology: plate characters form a horizontal row of vertical strokes. A horizontal rectangle SE [5,23] closes gaps so characters merge into one block; opening removes small noise; a narrower SE [11,6] then removes larger car-body components. SE shape and size should match character layout and target scale.",
+      "Localization: compute connected components with regionprops (BoundingBox, Area). The example keeps candidates with area>1500, aspect ratio w/h between 2 and 6, and fill ratio area/(w·h)>0.25, choosing the largest valid one; if none passes, fall back to the largest component.",
+      "After localization, crop the plate from the original image (imcrop) using the bounding rectangle. This keeps original intensities and avoids using the closed mask in which character gaps were filled."
+    ]
+  },
+  {
+    "id": "10-03",
+    "chapter": "10",
+    "slug": "plate-character-segmentation",
+    "title_zh": "车牌示例：字符分割、投影与归一化",
+    "title_en": "Plate Example: Character Segmentation, Projection, and Normalization",
+    "tags": ["license-plate", "projection", "segmentation", "character"],
+    "formula": "Row projection: sum binary foreground along rows → find character band; column projection: find zero/nonzero runs → characters",
+    "zh": [
+      "裁剪后的车牌灰度图用 Otsu 重新二值化：Otsu 自动找阈值；用行投影（对每行求和）去掉上下车牌边框、铆钉等干扰，只保留字符所在的行区间。",
+      "去噪：对二值车牌做小核开运算（如矩形 [1,2]），去掉残留的孤立小点；再对每列求和得到列投影。",
+      "列扫描：记录“前一列为 0、当前列非 0”为字符起点，连续非零到“下一列为 0”为终点，得到初步字符区间；按宽度阈值过滤：太窄（示例 T=3）的是伪字符，过宽的可能是边框/粘连，剔除或再拆分。",
+      "修正与标准化：汉字左右结构可能被窄间隙拆成两个小段；若第一、二段间隙≤2 像素，可合并为第一个字符。每个字符裁剪后统一缩放到相同大小（示例 34×56），便于与模板同维比较。"
+    ],
+    "en": [
+      "Re-binarize the cropped grayscale plate with Otsu. Row projection (sum foreground pixels in each row) finds and removes the plate's top/bottom borders and rivets, keeping the band containing characters.",
+      "Denoise with a small opening kernel such as rectangle [1,2] to remove residual isolated dots; sum each column to get the column projection.",
+      "Column scanning: a transition from zero to nonzero marks a character start; continuing nonzero until zero marks its end. Filter intervals by width: too narrow (example T=3) is noise; too wide may be a border or merged symbols, so remove or split.",
+      "Refinement and normalization: left/right components of a Chinese character may be split by a narrow gap; if the gap between the first two runs is ≤2 pixels, merge them. Resize every character to a fixed size (example 34×56) for comparison with templates."
+    ]
+  },
+  {
+    "id": "10-04",
+    "chapter": "10",
+    "slug": "plate-features-and-recognition",
+    "title_zh": "车牌示例：字符特征与模板匹配识别",
+    "title_en": "Plate Example: Character Features and Template-Matching Recognition",
+    "tags": ["license-plate", "features", "pca", "matching", "cosine"],
+    "formula": "Feature vector = 4 geometric + 8 horizontal projection + 8 vertical projection = 20-D;  similarity = cosine = (f·t)/(|f||t|)",
+    "zh": [
+      "字符预处理并标准化后提特征。示例共 20 维：4 维几何特征——面积、周长（bwperim）、高宽比（w/h）、填充度（面积/(h×w)）；16 维投影特征——水平投影 8 维 + 垂直投影 8 维（把每行/每列前景数压缩成一维向量）。",
+      "特征归一化：对 20 维向量做 L2 归一化 f/||f||，消除量纲和长度差异，使点积等于余弦相似度。",
+      "PCA：示例实现了用 PCA 保留约 95% 累计贡献率的主成分，用于去冗余/降维；但注意最终示例匹配实际用的是 20 维原始特征。若用 PCA 后的特征匹配，必须用同一均值/投影矩阵同时变换模板和待识别字符。",
+      "识别：将每个待识别字符的 20 维特征与模板库中每个字符模板的特征计算余弦相似度 `cosθ = f·t/(||f||·||t||)`，取相似度最大的模板标签作为识别结果；模板库通常包含数字 0–9、字母 A–Z 和汉字省份字符。匹配本质是最近邻模板匹配。"
+    ],
+    "en": [
+      "After normalization, extract features. The example uses 20-D: four geometric features—area, perimeter (bwperim), aspect ratio w/h, and fill ratio area/(h·w); and 16 projection features—8 horizontal + 8 vertical projection values (foreground counts along rows/columns compressed to a vector).",
+      "Normalize the 20-D feature to unit L2 norm f/||f||, removing magnitude/scale effects so the dot product equals cosine similarity.",
+      "PCA: the example includes PCA keeping about 95% cumulative energy for redundancy reduction; note that the final matching actually uses the raw 20-D features. If PCA is used for matching, transform templates and query characters with the same mean and projection matrix.",
+      "Recognition: compute cosine similarity cosθ=f·t/(||f||·||t||) between each query character and every template; choose the template with maximum similarity. The gallery normally contains digits 0–9, letters A–Z, and Chinese province characters. It is nearest-neighbor template matching."
+    ]
+  },
+  {
+    "id": "10-05",
+    "chapter": "10",
+    "slug": "plate-postprocessing-and-design-takeaways",
+    "title_zh": "车牌示例：后处理、异常兜底与设计要点",
+    "title_en": "Plate Example: Post-processing, Fallbacks, and Design Takeaways",
+    "tags": ["license-plate", "postprocessing", "design"],
+    "zh": [
+      "后处理与输出：按车牌号长度和字符规则做基本校验（示例将结果截断到 7 位），空结果输出“无法识别”或异常兜底；可视化定位框、裁剪车牌、二值化去边图、分割出的字符和最终识别文本，便于调试和报告展示。",
+      "工程提升：视频序列可加入多帧投票、置信度阈值、人工复核；模板库为空时示例会生成占位模板以保证流程能跑通，真实系统需准备完整字符模板库。",
+      "设计要点：①先统一尺度再做形态学与面积阈值，否则不同分辨率下参数失效；②定位用原图裁剪，不能直接用被闭运算填充的掩膜分割字符；③特征提取方式必须对模板和待识别样本完全一致；④参数（面积阈值、结构元素尺寸、字符宽/高）与数据尺度相关，应可配置。",
+      "对应知识：采集/预处理→第2–4章（光照、灰度化、灰度拉伸、二值化、Canny、形态学开闭）；定位与分割→第7章（阈值、边缘、形态学、连通域、投影）；特征→第8章（几何、PCA、特征选择）；识别→第9章（模板匹配、相似度）。答题先写七步主线，再按题目追问展开某一步。"
+    ],
+    "en": [
+      "Post-processing: basic rule checks on plate length and characters (the example truncates to 7 characters), fallback output such as “unrecognized” for empty results. Visualize the bounding box, cropped plate, de-bordered binary image, segmented characters, and final text for debugging and reporting.",
+      "Engineering extensions: multi-frame voting, confidence thresholds, and human verification for video; if the template directory is empty, placeholder templates keep the demo running, but a real system needs a complete character gallery.",
+      "Design lessons: (1) normalize scale before morphology and area thresholds, otherwise parameters fail at other resolutions; (2) crop from the original image—do not segment characters from the closed mask where gaps were filled; (3) features for templates and queries must be extracted identically; (4) area thresholds, SE sizes, and character width/height are scale-dependent and should be configurable.",
+      "Mapped knowledge: acquisition/preprocessing → Chapters 2–4 (illumination, grayscale, stretching, binarization, Canny, morphology); localization/segmentation → Chapter 7 (threshold, edges, morphology, connected components, projection); features → Chapter 8 (geometry, PCA, selection); recognition → Chapter 9 (template matching, similarity). Answer with the seven-step line first, then expand the requested step."
+    ]
+  }
+]
